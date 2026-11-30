@@ -8,6 +8,7 @@ declare(strict_types=1);
 
 namespace XTwitterScraper;
 
+use XTwitterScraper\Core\Attributes\Optional;
 use XTwitterScraper\Core\Attributes\Required;
 use XTwitterScraper\Core\Concerns\SdkModel;
 use XTwitterScraper\Core\Contracts\BaseModel;
@@ -18,6 +19,7 @@ use XTwitterScraper\X\Communities\CommunityGetInfoResponse\Community;
  *   communities: list<Community|array<string,mixed>>,
  *   hasNextPage: bool,
  *   nextCursor: string,
+ *   nextStep?: string|null,
  * }
  */
 final class CommunityPage implements BaseModel
@@ -46,6 +48,12 @@ final class CommunityPage implements BaseModel
     public string $nextCursor;
 
     /**
+     * What to do next. Only a page with more pages has it, and a final page leaves it out.
+     */
+    #[Optional('next_step')]
+    public ?string $nextStep;
+
+    /**
      * `new CommunityPage()` is missing required properties by the API.
      *
      * To enforce required parameters use
@@ -71,13 +79,19 @@ final class CommunityPage implements BaseModel
      *
      * @param list<Community|array<string,mixed>> $communities
      */
-    public static function with(array $communities, bool $hasNextPage, string $nextCursor): self
-    {
+    public static function with(
+        array $communities,
+        bool $hasNextPage,
+        string $nextCursor,
+        ?string $nextStep = null
+    ): self {
         $self = new self;
 
         $self['communities'] = $communities;
         $self['hasNextPage'] = $hasNextPage;
         $self['nextCursor'] = $nextCursor;
+
+        null !== $nextStep && $self['nextStep'] = $nextStep;
 
         return $self;
     }
@@ -113,6 +127,17 @@ final class CommunityPage implements BaseModel
     {
         $self = clone $this;
         $self['nextCursor'] = $nextCursor;
+
+        return $self;
+    }
+
+    /**
+     * What to do next. Only a page with more pages has it, and a final page leaves it out.
+     */
+    public function withNextStep(?string $nextStep): self
+    {
+        $self = clone $this;
+        $self['nextStep'] = $nextStep;
 
         return $self;
     }

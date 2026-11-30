@@ -35,6 +35,7 @@ use XTwitterScraper\PaginatedTweets\Skipped;
  *   searchedQuery?: string|null,
  *   searchContext?: SearchContext|array<string,mixed>|null,
  *   skipped?: list<Skipped|array<string,mixed>>|null,
+ *   nextStep?: string|null,
  * }
  */
 final class PaginatedTweets implements BaseModel
@@ -117,6 +118,12 @@ final class PaginatedTweets implements BaseModel
     public ?array $skipped;
 
     /**
+     * What to do next. Only a page with more pages has it, and a final page leaves it out.
+     */
+    #[Optional('next_step')]
+    public ?string $nextStep;
+
+    /**
      * `new PaginatedTweets()` is missing required properties by the API.
      *
      * To enforce required parameters use
@@ -163,7 +170,8 @@ final class PaginatedTweets implements BaseModel
         ?string $searchedQuery = null,
         SearchContext|array|null $searchContext = null,
         ?array $skipped = null,
-        CoverageEndReason|string|null $endReason = null
+        CoverageEndReason|string|null $endReason = null,
+        ?string $nextStep = null
     ): self {
         $self = new self;
 
@@ -189,6 +197,8 @@ final class PaginatedTweets implements BaseModel
         null !== $searchContext && $self['searchContext'] = $searchContext;
 
         null !== $skipped && $self['skipped'] = $skipped;
+
+        null !== $nextStep && $self['nextStep'] = $nextStep;
 
         return $self;
     }
@@ -336,6 +346,17 @@ final class PaginatedTweets implements BaseModel
     {
         $self = clone $this;
         $self['skipped'] = $skipped;
+
+        return $self;
+    }
+
+    /**
+     * What to do next. Only a page with more pages has it, and a final page leaves it out.
+     */
+    public function withNextStep(?string $nextStep): self
+    {
+        $self = clone $this;
+        $self['nextStep'] = $nextStep;
 
         return $self;
     }

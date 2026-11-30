@@ -26,6 +26,7 @@ use XTwitterScraper\Core\Contracts\BaseModel;
  *   nextCursor: string,
  *   imageFilter?: null|ImageFilterSummary|ImageFilterSummaryShape,
  *   topicFilter?: null|TopicFilterSummary|TopicFilterSummaryShape,
+ *   nextStep?: string|null,
  * }
  */
 final class TweetAnalysisPage implements BaseModel
@@ -88,6 +89,12 @@ final class TweetAnalysisPage implements BaseModel
     public ?TopicFilterSummary $topicFilter;
 
     /**
+     * What to do next. Only a page with more pages has it, and a final page leaves it out.
+     */
+    #[Optional('next_step')]
+    public ?string $nextStep;
+
+    /**
      * `new TweetAnalysisPage()` is missing required properties by the API.
      *
      * To enforce required parameters use
@@ -127,6 +134,7 @@ final class TweetAnalysisPage implements BaseModel
         array $unprocessedIDs,
         ImageFilterSummary|array|null $imageFilter = null,
         TopicFilterSummary|array|null $topicFilter = null,
+        ?string $nextStep = null
     ): self {
         $self = new self;
 
@@ -139,6 +147,8 @@ final class TweetAnalysisPage implements BaseModel
 
         null !== $imageFilter && $self['imageFilter'] = $imageFilter;
         null !== $topicFilter && $self['topicFilter'] = $topicFilter;
+
+        null !== $nextStep && $self['nextStep'] = $nextStep;
 
         return $self;
     }
@@ -239,6 +249,17 @@ final class TweetAnalysisPage implements BaseModel
     {
         $self = clone $this;
         $self['topicFilter'] = $topicFilter;
+
+        return $self;
+    }
+
+    /**
+     * What to do next. Only a page with more pages has it, and a final page leaves it out.
+     */
+    public function withNextStep(?string $nextStep): self
+    {
+        $self = clone $this;
+        $self['nextStep'] = $nextStep;
 
         return $self;
     }

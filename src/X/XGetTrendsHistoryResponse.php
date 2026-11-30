@@ -25,6 +25,7 @@ use XTwitterScraper\X\XGetTrendsHistoryResponse\Snapshots;
  *   hasNextPage: bool,
  *   nextCursor: string,
  *   location?: TrendLocation|array<string,mixed>|null,
+ *   nextStep?: string|null,
  * }
  */
 final class XGetTrendsHistoryResponse implements BaseModel
@@ -80,6 +81,12 @@ final class XGetTrendsHistoryResponse implements BaseModel
     public ?TrendLocation $location;
 
     /**
+     * What to do next. Only a page with more pages has it, and a final page leaves it out.
+     */
+    #[Optional('next_step')]
+    public ?string $nextStep;
+
+    /**
      * `new XGetTrendsHistoryResponse()` is missing required properties by the API.
      *
      * To enforce required parameters use
@@ -106,8 +113,17 @@ final class XGetTrendsHistoryResponse implements BaseModel
      * @param list<Snapshots|array<string,mixed>> $snapshots
      * @param TrendLocation|array<string,mixed>|null $location
      */
-    public static function with(\DateTimeInterface $fromTime, \DateTimeInterface $toTime, array $snapshots, int $count, int $woeid, bool $hasNextPage, string $nextCursor, TrendLocation|array|null $location = null): self
-    {
+    public static function with(
+        \DateTimeInterface $fromTime,
+        \DateTimeInterface $toTime,
+        array $snapshots,
+        int $count,
+        int $woeid,
+        bool $hasNextPage,
+        string $nextCursor,
+        TrendLocation|array|null $location = null,
+        ?string $nextStep = null
+    ): self {
         $self = new self;
 
         $self['fromTime'] = $fromTime;
@@ -119,6 +135,8 @@ final class XGetTrendsHistoryResponse implements BaseModel
         $self['nextCursor'] = $nextCursor;
 
         null !== $location && $self['location'] = $location;
+
+        null !== $nextStep && $self['nextStep'] = $nextStep;
 
         return $self;
     }
@@ -208,6 +226,17 @@ final class XGetTrendsHistoryResponse implements BaseModel
     {
         $self = clone $this;
         $self['location'] = $location;
+
+        return $self;
+    }
+
+    /**
+     * What to do next. Only a page with more pages has it, and a final page leaves it out.
+     */
+    public function withNextStep(?string $nextStep): self
+    {
+        $self = clone $this;
+        $self['nextStep'] = $nextStep;
 
         return $self;
     }

@@ -37,6 +37,7 @@ use XTwitterScraper\X\Tweets\TweetGetRepliesResponse\SearchContext;
  *   partialBefore?: \DateTimeInterface|null,
  *   unreachedReplies?: int|null,
  *   message?: string|null,
+ *   nextStep?: string|null,
  * }
  */
 final class TweetGetRepliesResponse implements BaseModel
@@ -149,6 +150,12 @@ final class TweetGetRepliesResponse implements BaseModel
     public ?string $message;
 
     /**
+     * What to do next. Only a page with more pages has it, and a final page leaves it out.
+     */
+    #[Optional('next_step')]
+    public ?string $nextStep;
+
+    /**
      * `new TweetGetRepliesResponse()` is missing required properties by the API.
      *
      * To enforce required parameters use
@@ -199,7 +206,8 @@ final class TweetGetRepliesResponse implements BaseModel
         ?\DateTimeInterface $partialBefore = null,
         ?int $unreachedReplies = null,
         ?string $message = null,
-        CoverageEndReason|string|null $endReason = null
+        CoverageEndReason|string|null $endReason = null,
+        ?string $nextStep = null
     ): self {
         $self = new self;
 
@@ -235,6 +243,8 @@ final class TweetGetRepliesResponse implements BaseModel
         null !== $unreachedReplies && $self['unreachedReplies'] = $unreachedReplies;
 
         null !== $message && $self['message'] = $message;
+
+        null !== $nextStep && $self['nextStep'] = $nextStep;
 
         return $self;
     }
@@ -435,6 +445,17 @@ final class TweetGetRepliesResponse implements BaseModel
     {
         $self = clone $this;
         $self['message'] = $message;
+
+        return $self;
+    }
+
+    /**
+     * What to do next. Only a page with more pages has it, and a final page leaves it out.
+     */
+    public function withNextStep(?string $nextStep): self
+    {
+        $self = clone $this;
+        $self['nextStep'] = $nextStep;
 
         return $self;
     }
