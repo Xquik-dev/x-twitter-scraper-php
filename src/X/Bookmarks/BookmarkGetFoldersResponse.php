@@ -18,7 +18,7 @@ use XTwitterScraper\X\Bookmarks\BookmarkGetFoldersResponse\Folder;
  * @phpstan-import-type FolderShape from \XTwitterScraper\X\Bookmarks\BookmarkGetFoldersResponse\Folder
  *
  * @phpstan-type BookmarkGetFoldersResponseShape = array{
- *   folders: list<Folder|FolderShape>, hasNextPage: bool, nextCursor: string
+ *   folders: list<Folder|FolderShape>, hasNextPage: bool, nextCursor: string,
  *   nextStep?: string|null,
  * }
  */

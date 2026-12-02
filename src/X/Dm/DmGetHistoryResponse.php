@@ -18,7 +18,7 @@ use XTwitterScraper\X\Dm\DmGetHistoryResponse\Message;
  * @phpstan-import-type MessageShape from \XTwitterScraper\X\Dm\DmGetHistoryResponse\Message
  *
  * @phpstan-type DmGetHistoryResponseShape = array{
- *   hasNextPage: bool, messages: list<Message|MessageShape>, nextCursor: string
+ *   hasNextPage: bool, messages: list<Message|MessageShape>, nextCursor: string,
  *   nextStep?: string|null,
  * }
  */
