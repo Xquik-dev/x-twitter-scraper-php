@@ -18,6 +18,7 @@ use XTwitterScraper\UserAffiliateLabel;
 use XTwitterScraper\UserHighlightsInfo;
 use XTwitterScraper\UserIdentityVerification;
 use XTwitterScraper\UserTipJar;
+use XTwitterScraper\UserWorkExperienceEntry;
 use XTwitterScraper\X\Communities\CommunityGetInfoResponse\Community\Creator\Birthdate;
 use XTwitterScraper\X\Communities\CommunityGetInfoResponse\Community\Creator\UsernameChanges;
 use XTwitterScraper\X\Communities\CommunityGetInfoResponse\Community\Creator\VerificationReason;
@@ -98,6 +99,7 @@ use XTwitterScraper\X\Communities\CommunityGetInfoResponse\Community\Creator\Ver
  *   verificationReason?: VerificationReason|array<string,mixed>|null,
  *   communityRole?: string|null,
  *   profileBio?: array<string,mixed>|null,
+ *   workExperience?: list<UserWorkExperienceEntry|array<string,mixed>>|null,
  * }
  */
 final class Creator implements BaseModel
@@ -489,6 +491,14 @@ final class Creator implements BaseModel
     public ?array $profileBio;
 
     /**
+     * Public work history entries shown on the profile.
+     *
+     * @var list<UserWorkExperienceEntry>|null $workExperience
+     */
+    #[Optional(list: UserWorkExperienceEntry::class)]
+    public ?array $workExperience;
+
+    /**
      * `new Creator()` is missing required properties by the API.
      *
      * To enforce required parameters use
@@ -527,6 +537,7 @@ final class Creator implements BaseModel
      * @param list<string>|null $advertiserAccountServiceLevels
      * @param VerificationReason|array<string,mixed>|null $verificationReason
      * @param array<string,mixed>|null $profileBio
+     * @param list<UserWorkExperienceEntry|array<string,mixed>>|null $workExperience
      */
     public static function with(
         string $id,
@@ -605,7 +616,8 @@ final class Creator implements BaseModel
         ?int $subscribersCount = null,
         VerificationReason|array|null $verificationReason = null,
         ?string $communityRole = null,
-        ?array $profileBio = null
+        ?array $profileBio = null,
+        ?array $workExperience = null
     ): self {
         $self = new self;
 
@@ -760,6 +772,8 @@ final class Creator implements BaseModel
         null !== $communityRole && $self['communityRole'] = $communityRole;
 
         null !== $profileBio && $self['profileBio'] = $profileBio;
+        null !== $workExperience && $self['workExperience'] = $workExperience;
+
 
         return $self;
     }
@@ -1546,6 +1560,19 @@ final class Creator implements BaseModel
     {
         $self = clone $this;
         $self['profileBio'] = $profileBio;
+
+        return $self;
+    }
+
+    /**
+     * Public work history entries shown on the profile.
+     *
+     * @param list<UserWorkExperienceEntry|array<string,mixed>>|null $workExperience
+     */
+    public function withWorkExperience(?array $workExperience): self
+    {
+        $self = clone $this;
+        $self['workExperience'] = $workExperience;
 
         return $self;
     }
