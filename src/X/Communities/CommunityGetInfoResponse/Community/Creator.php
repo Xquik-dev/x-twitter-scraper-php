@@ -772,8 +772,8 @@ final class Creator implements BaseModel
         null !== $communityRole && $self['communityRole'] = $communityRole;
 
         null !== $profileBio && $self['profileBio'] = $profileBio;
-        null !== $workExperience && $self['workExperience'] = $workExperience;
 
+        null !== $workExperience && $self['workExperience'] = $workExperience;
 
         return $self;
     }

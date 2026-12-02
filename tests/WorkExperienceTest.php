@@ -126,8 +126,8 @@ final class WorkExperienceTest extends TestCase
         $changed = $entry->withID('1502')->withTitle('Lead')->withCompanyName('X')->withEmploymentType('PartTime')
             ->withLocation('Berlin')->withDescription('Leads it.')->withStartMonth(1)->withStartYear(2025)
             ->withEndMonth(null)->withEndYear(null)
-            ->withCompanyImage(['mediaId' => '9002'])
-            ->withCompanyUser(['username' => 'x'])
+            ->withCompanyImage(UserWorkExperienceCompanyImage::with(mediaID: '9002'))
+            ->withCompanyUser(UserWorkExperienceCompanyUser::with(username: 'x'))
         ;
         $this->assertSame(
             ['1502', 'Lead', 'X', 'PartTime', 'Berlin', 'Leads it.', 1, 2025, null, null, '9002', 'x'],

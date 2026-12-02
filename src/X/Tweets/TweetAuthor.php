@@ -717,8 +717,8 @@ final class TweetAuthor implements BaseModel
         null !== $subscribersCount && $self['subscribersCount'] = $subscribersCount;
 
         null !== $verificationReason && $self['verificationReason'] = $verificationReason;
-        null !== $workExperience && $self['workExperience'] = $workExperience;
 
+        null !== $workExperience && $self['workExperience'] = $workExperience;
 
         return $self;
     }
