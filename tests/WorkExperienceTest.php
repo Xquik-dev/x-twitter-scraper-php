@@ -8,6 +8,7 @@ namespace Tests;
 
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use XTwitterScraper\Core\Conversion;
 use XTwitterScraper\UserProfile;
 use XTwitterScraper\UserWorkExperienceCompanyImage;
 use XTwitterScraper\UserWorkExperienceCompanyUser;
@@ -48,14 +49,17 @@ final class WorkExperienceTest extends TestCase
     #[Test]
     public function testEachUserReadsItsWorkExperience(): void
     {
-        $users = [
-            UserProfile::fromArray(self::USER + ['workExperience' => [self::ENTRY]]),
-            TweetAuthor::fromArray(self::USER + ['workExperience' => [self::ENTRY]]),
-            Creator::fromArray(self::USER + ['workExperience' => [self::ENTRY]]),
-            MembersFacepile::fromArray(self::USER + ['workExperience' => [self::ENTRY]]),
-        ];
+        $wire = self::USER + ['workExperience' => [self::ENTRY]];
+        $profile = Conversion::coerce(UserProfile::class, value: $wire);
+        $author = Conversion::coerce(TweetAuthor::class, value: $wire);
+        $creator = Conversion::coerce(Creator::class, value: $wire);
+        $member = Conversion::coerce(MembersFacepile::class, value: $wire);
+        $this->assertInstanceOf(UserProfile::class, $profile);
+        $this->assertInstanceOf(TweetAuthor::class, $author);
+        $this->assertInstanceOf(Creator::class, $creator);
+        $this->assertInstanceOf(MembersFacepile::class, $member);
 
-        foreach ($users as $user) {
+        foreach ([$profile, $author, $creator, $member] as $user) {
             $entry = $user->workExperience[0] ?? null;
             $this->assertInstanceOf(UserWorkExperienceEntry::class, $entry);
             $this->assertSame('Engineer', $entry->title);
