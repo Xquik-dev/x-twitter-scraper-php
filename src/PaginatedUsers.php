@@ -27,6 +27,7 @@ use XTwitterScraper\Core\Contracts\BaseModel;
  *   windowComplete?: bool|null,
  *   endReason?: CoverageEndReason|value-of<CoverageEndReason>|null,
  *   diagnostic?: UserListCoverageDiagnostic|array<string,mixed>|null,
+ *   nextStep?: string|null,
  * }
  */
 final class PaginatedUsers implements BaseModel
@@ -77,6 +78,12 @@ final class PaginatedUsers implements BaseModel
     public ?UserListCoverageDiagnostic $diagnostic;
 
     /**
+     * What to do next. Only a page with more pages has it, and a final page leaves it out.
+     */
+    #[Optional('next_step')]
+    public ?string $nextStep;
+
+    /**
      * `new PaginatedUsers()` is missing required properties by the API.
      *
      * To enforce required parameters use
@@ -113,7 +120,8 @@ final class PaginatedUsers implements BaseModel
         UserListScanLimit|array|null $scanLimit = null,
         UserListCoverageDiagnostic|array|null $diagnostic = null,
         ?bool $windowComplete = null,
-        CoverageEndReason|string|null $endReason = null
+        CoverageEndReason|string|null $endReason = null,
+        ?string $nextStep = null
     ): self {
         $self = new self;
 
@@ -130,6 +138,8 @@ final class PaginatedUsers implements BaseModel
         null !== $windowComplete && $self['windowComplete'] = $windowComplete;
 
         null !== $endReason && $self['endReason'] = $endReason;
+
+        null !== $nextStep && $self['nextStep'] = $nextStep;
 
         return $self;
     }
@@ -218,6 +228,17 @@ final class PaginatedUsers implements BaseModel
     {
         $self = clone $this;
         $self['endReason'] = $endReason;
+
+        return $self;
+    }
+
+    /**
+     * What to do next. Only a page with more pages has it, and a final page leaves it out.
+     */
+    public function withNextStep(?string $nextStep): self
+    {
+        $self = clone $this;
+        $self['nextStep'] = $nextStep;
 
         return $self;
     }

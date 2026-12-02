@@ -26,6 +26,7 @@ use XTwitterScraper\PaginatedTweets2\SearchContext;
  *   endReason?: CoverageEndReason|value-of<CoverageEndReason>|null,
  *   searchedQuery?: string|null,
  *   searchContext?: SearchContext|array<string,mixed>|null,
+ *   nextStep?: string|null,
  * }
  */
 final class PaginatedTweets2 implements BaseModel
@@ -93,6 +94,12 @@ final class PaginatedTweets2 implements BaseModel
     public ?SearchContext $searchContext;
 
     /**
+     * What to do next. Only a page with more pages has it, and a final page leaves it out.
+     */
+    #[Optional('next_step')]
+    public ?string $nextStep;
+
+    /**
      * `new PaginatedTweets2()` is missing required properties by the API.
      *
      * To enforce required parameters use
@@ -120,8 +127,19 @@ final class PaginatedTweets2 implements BaseModel
      * @param SearchContext|array<string,mixed>|null $searchContext
      * @param CoverageEndReason|value-of<CoverageEndReason>|null $endReason
      */
-    public static function with(array $tweets, bool $hasNextPage, string $nextCursor, ?int $filteredCount = null, ?\DateTimeInterface $readBackTo = null, ?bool $hiddenTimeline = null, ?bool $windowComplete = null, ?string $searchedQuery = null, SearchContext|array|null $searchContext = null, CoverageEndReason|string|null $endReason = null): self
-    {
+    public static function with(
+        array $tweets,
+        bool $hasNextPage,
+        string $nextCursor,
+        ?int $filteredCount = null,
+        ?\DateTimeInterface $readBackTo = null,
+        ?bool $hiddenTimeline = null,
+        ?bool $windowComplete = null,
+        ?string $searchedQuery = null,
+        SearchContext|array|null $searchContext = null,
+        CoverageEndReason|string|null $endReason = null,
+        ?string $nextStep = null
+    ): self {
         $self = new self;
 
         $self['tweets'] = $tweets;
@@ -135,6 +153,8 @@ final class PaginatedTweets2 implements BaseModel
         null !== $endReason && $self['endReason'] = $endReason;
         null !== $searchedQuery && $self['searchedQuery'] = $searchedQuery;
         null !== $searchContext && $self['searchContext'] = $searchContext;
+
+        null !== $nextStep && $self['nextStep'] = $nextStep;
 
         return $self;
     }
@@ -246,6 +266,17 @@ final class PaginatedTweets2 implements BaseModel
     {
         $self = clone $this;
         $self['searchContext'] = $searchContext;
+
+        return $self;
+    }
+
+    /**
+     * What to do next. Only a page with more pages has it, and a final page leaves it out.
+     */
+    public function withNextStep(?string $nextStep): self
+    {
+        $self = clone $this;
+        $self['nextStep'] = $nextStep;
 
         return $self;
     }

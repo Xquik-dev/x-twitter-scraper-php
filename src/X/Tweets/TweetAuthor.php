@@ -18,6 +18,7 @@ use XTwitterScraper\UserProfile\AffiliatesHighlightedLabel;
 use XTwitterScraper\UserProfile\HighlightsInfo;
 use XTwitterScraper\UserProfile\IdentityVerification;
 use XTwitterScraper\UserTipJar;
+use XTwitterScraper\UserWorkExperienceEntry;
 use XTwitterScraper\X\Tweets\TweetAuthor\Birthdate;
 use XTwitterScraper\X\Tweets\TweetAuthor\UsernameChanges;
 use XTwitterScraper\X\Tweets\TweetAuthor\VerificationReason;
@@ -107,6 +108,7 @@ use XTwitterScraper\X\Tweets\TweetAuthor\VerificationReason;
  *   businessProfileState?: string|null,
  *   subscribersCount?: int|null,
  *   verificationReason?: VerificationReason|array<string,mixed>|null,
+ *   workExperience?: list<UserWorkExperienceEntry|array<string,mixed>>|null,
  * }
  */
 final class TweetAuthor implements BaseModel
@@ -476,6 +478,14 @@ final class TweetAuthor implements BaseModel
     public ?VerificationReason $verificationReason;
 
     /**
+     * Public work history entries shown on the profile.
+     *
+     * @var list<UserWorkExperienceEntry>|null $workExperience
+     */
+    #[Optional(list: UserWorkExperienceEntry::class)]
+    public ?array $workExperience;
+
+    /**
      * `new TweetAuthor()` is missing required properties by the API.
      *
      * To enforce required parameters use
@@ -514,6 +524,7 @@ final class TweetAuthor implements BaseModel
      * @param UserTipJar|array<string,mixed>|null $tipJar
      * @param list<string>|null $advertiserAccountServiceLevels
      * @param VerificationReason|array<string,mixed>|null $verificationReason
+     * @param list<UserWorkExperienceEntry|array<string,mixed>>|null $workExperience
      */
     public static function with(
         string $id,
@@ -592,7 +603,8 @@ final class TweetAuthor implements BaseModel
         ?array $advertiserAccountServiceLevels = null,
         ?string $businessProfileState = null,
         ?int $subscribersCount = null,
-        VerificationReason|array|null $verificationReason = null
+        VerificationReason|array|null $verificationReason = null,
+        ?array $workExperience = null
     ): self {
         $self = new self;
 
@@ -705,6 +717,8 @@ final class TweetAuthor implements BaseModel
         null !== $subscribersCount && $self['subscribersCount'] = $subscribersCount;
 
         null !== $verificationReason && $self['verificationReason'] = $verificationReason;
+
+        null !== $workExperience && $self['workExperience'] = $workExperience;
 
         return $self;
     }
@@ -1483,6 +1497,19 @@ final class TweetAuthor implements BaseModel
     {
         $self = clone $this;
         $self['verificationReason'] = $verificationReason;
+
+        return $self;
+    }
+
+    /**
+     * Public work history entries shown on the profile.
+     *
+     * @param list<UserWorkExperienceEntry|array<string,mixed>>|null $workExperience
+     */
+    public function withWorkExperience(?array $workExperience): self
+    {
+        $self = clone $this;
+        $self['workExperience'] = $workExperience;
 
         return $self;
     }

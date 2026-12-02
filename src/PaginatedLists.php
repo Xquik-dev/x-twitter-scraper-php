@@ -8,6 +8,7 @@ declare(strict_types=1);
 
 namespace XTwitterScraper;
 
+use XTwitterScraper\Core\Attributes\Optional;
 use XTwitterScraper\Core\Attributes\Required;
 use XTwitterScraper\Core\Concerns\SdkModel;
 use XTwitterScraper\Core\Contracts\BaseModel;
@@ -17,6 +18,7 @@ use XTwitterScraper\Core\Contracts\BaseModel;
  *   lists: list<XList|array<string,mixed>>,
  *   hasNextPage: bool,
  *   nextCursor: string,
+ *   nextStep?: string|null,
  * }
  */
 final class PaginatedLists implements BaseModel
@@ -38,6 +40,12 @@ final class PaginatedLists implements BaseModel
      */
     #[Required('next_cursor')]
     public string $nextCursor;
+
+    /**
+     * What to do next. Only a page with more pages has it, and a final page leaves it out.
+     */
+    #[Optional('next_step')]
+    public ?string $nextStep;
 
     /**
      * `new PaginatedLists()` is missing required properties by the API.
@@ -65,13 +73,15 @@ final class PaginatedLists implements BaseModel
      *
      * @param list<XList|array<string,mixed>> $lists
      */
-    public static function with(array $lists, bool $hasNextPage, string $nextCursor): self
+    public static function with(array $lists, bool $hasNextPage, string $nextCursor, ?string $nextStep = null): self
     {
         $self = new self;
 
         $self['lists'] = $lists;
         $self['hasNextPage'] = $hasNextPage;
         $self['nextCursor'] = $nextCursor;
+
+        null !== $nextStep && $self['nextStep'] = $nextStep;
 
         return $self;
     }
@@ -102,6 +112,17 @@ final class PaginatedLists implements BaseModel
     {
         $self = clone $this;
         $self['nextCursor'] = $nextCursor;
+
+        return $self;
+    }
+
+    /**
+     * What to do next. Only a page with more pages has it, and a final page leaves it out.
+     */
+    public function withNextStep(?string $nextStep): self
+    {
+        $self = clone $this;
+        $self['nextStep'] = $nextStep;
 
         return $self;
     }
