@@ -8,6 +8,7 @@ declare(strict_types=1);
 
 namespace XTwitterScraper\X;
 
+use XTwitterScraper\Core\Attributes\Optional;
 use XTwitterScraper\Core\Attributes\Required;
 use XTwitterScraper\Core\Concerns\SdkModel;
 use XTwitterScraper\Core\Contracts\BaseModel;
@@ -20,6 +21,7 @@ use XTwitterScraper\X\XGetNotificationsResponse\Notification;
  *   hasNextPage: bool,
  *   nextCursor: string,
  *   notifications: list<Notification|NotificationShape>,
+ *   nextStep?: string|null,
  * }
  */
 final class XGetNotificationsResponse implements BaseModel
@@ -36,6 +38,12 @@ final class XGetNotificationsResponse implements BaseModel
     /** @var list<Notification> $notifications */
     #[Required(list: Notification::class)]
     public array $notifications;
+
+    /**
+     * What to do next. Only a page with more pages has it, and a final page leaves it out.
+     */
+    #[Optional('next_step')]
+    public ?string $nextStep;
 
     /**
      * `new XGetNotificationsResponse()` is missing required properties by the API.
@@ -71,13 +79,16 @@ final class XGetNotificationsResponse implements BaseModel
     public static function with(
         bool $hasNextPage,
         string $nextCursor,
-        array $notifications
+        array $notifications,
+        ?string $nextStep = null
     ): self {
         $self = new self;
 
         $self['hasNextPage'] = $hasNextPage;
         $self['nextCursor'] = $nextCursor;
         $self['notifications'] = $notifications;
+
+        null !== $nextStep && $self['nextStep'] = $nextStep;
 
         return $self;
     }
@@ -105,6 +116,17 @@ final class XGetNotificationsResponse implements BaseModel
     {
         $self = clone $this;
         $self['notifications'] = $notifications;
+
+        return $self;
+    }
+
+    /**
+     * What to do next. Only a page with more pages has it, and a final page leaves it out.
+     */
+    public function withNextStep(?string $nextStep): self
+    {
+        $self = clone $this;
+        $self['nextStep'] = $nextStep;
 
         return $self;
     }

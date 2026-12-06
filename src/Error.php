@@ -27,6 +27,7 @@ use XTwitterScraper\Error\Error\StructuredError;
  *   reason?: string|null,
  *   retryAfter?: int|null,
  *   retryAfterMs?: int|null,
+ *   nextStep?: string|null,
  * }
  */
 final class Error implements BaseModel
@@ -63,6 +64,12 @@ final class Error implements BaseModel
     public ?int $retryAfterMs;
 
     /**
+     * What to do next. Every JSON error answer has one, except 499 when the caller already hung up. A temporary error says to wait, then send the same request again. Retry-After names the wait when sent. Any other error names the change it needs and says the same request fails the same way.
+     */
+    #[Optional('next_step')]
+    public ?string $nextStep;
+
+    /**
      * `new Error()` is missing required properties by the API.
      *
      * To enforce required parameters use
@@ -94,6 +101,7 @@ final class Error implements BaseModel
         ?string $reason = null,
         ?int $retryAfter = null,
         ?int $retryAfterMs = null,
+        ?string $nextStep = null
     ): self {
         $self = new self;
 
@@ -103,6 +111,8 @@ final class Error implements BaseModel
         null !== $reason && $self['reason'] = $reason;
         null !== $retryAfter && $self['retryAfter'] = $retryAfter;
         null !== $retryAfterMs && $self['retryAfterMs'] = $retryAfterMs;
+
+        null !== $nextStep && $self['nextStep'] = $nextStep;
 
         return $self;
     }
@@ -159,6 +169,17 @@ final class Error implements BaseModel
     {
         $self = clone $this;
         $self['retryAfterMs'] = $retryAfterMs;
+
+        return $self;
+    }
+
+    /**
+     * What to do next. Every JSON error answer has one, except 499 when the caller already hung up. A temporary error says to wait, then send the same request again. Retry-After names the wait when sent. Any other error names the change it needs and says the same request fails the same way.
+     */
+    public function withNextStep(?string $nextStep): self
+    {
+        $self = clone $this;
+        $self['nextStep'] = $nextStep;
 
         return $self;
     }

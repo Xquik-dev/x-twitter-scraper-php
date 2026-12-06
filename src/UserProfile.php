@@ -104,6 +104,7 @@ use XTwitterScraper\UserProfile\VerificationReason;
  *   businessProfileState?: string|null,
  *   subscribersCount?: int|null,
  *   verificationReason?: VerificationReason|array<string,mixed>|null,
+ *   workExperience?: list<UserWorkExperienceEntry|array<string,mixed>>|null,
  * }
  */
 final class UserProfile implements BaseModel
@@ -473,6 +474,14 @@ final class UserProfile implements BaseModel
     public ?VerificationReason $verificationReason;
 
     /**
+     * Public work history entries shown on the profile.
+     *
+     * @var list<UserWorkExperienceEntry>|null $workExperience
+     */
+    #[Optional(list: UserWorkExperienceEntry::class)]
+    public ?array $workExperience;
+
+    /**
      * `new UserProfile()` is missing required properties by the API.
      *
      * To enforce required parameters use
@@ -511,6 +520,7 @@ final class UserProfile implements BaseModel
      * @param UserTipJar|array<string,mixed>|null $tipJar
      * @param list<string>|null $advertiserAccountServiceLevels
      * @param VerificationReason|array<string,mixed>|null $verificationReason
+     * @param list<UserWorkExperienceEntry|array<string,mixed>>|null $workExperience
      */
     public static function with(
         string $id,
@@ -589,7 +599,8 @@ final class UserProfile implements BaseModel
         ?array $advertiserAccountServiceLevels = null,
         ?string $businessProfileState = null,
         ?int $subscribersCount = null,
-        VerificationReason|array|null $verificationReason = null
+        VerificationReason|array|null $verificationReason = null,
+        ?array $workExperience = null
     ): self {
         $self = new self;
 
@@ -702,6 +713,8 @@ final class UserProfile implements BaseModel
         null !== $subscribersCount && $self['subscribersCount'] = $subscribersCount;
 
         null !== $verificationReason && $self['verificationReason'] = $verificationReason;
+
+        null !== $workExperience && $self['workExperience'] = $workExperience;
 
         return $self;
     }
@@ -1480,6 +1493,19 @@ final class UserProfile implements BaseModel
     {
         $self = clone $this;
         $self['verificationReason'] = $verificationReason;
+
+        return $self;
+    }
+
+    /**
+     * Public work history entries shown on the profile.
+     *
+     * @param list<UserWorkExperienceEntry|array<string,mixed>>|null $workExperience
+     */
+    public function withWorkExperience(?array $workExperience): self
+    {
+        $self = clone $this;
+        $self['workExperience'] = $workExperience;
 
         return $self;
     }

@@ -8,6 +8,7 @@ declare(strict_types=1);
 
 namespace XTwitterScraper\X\Spaces;
 
+use XTwitterScraper\Core\Attributes\Optional;
 use XTwitterScraper\Core\Attributes\Required;
 use XTwitterScraper\Core\Concerns\SdkModel;
 use XTwitterScraper\Core\Contracts\BaseModel;
@@ -18,6 +19,7 @@ use XTwitterScraper\Space;
  *   spaces: list<Space|array<string,mixed>>,
  *   hasNextPage: bool,
  *   nextCursor: string,
+ *   nextStep?: string|null,
  * }
  */
 final class SpaceSearchResponse implements BaseModel
@@ -41,6 +43,12 @@ final class SpaceSearchResponse implements BaseModel
      */
     #[Required('next_cursor')]
     public string $nextCursor;
+
+    /**
+     * What to do next. Only a page with more pages has it, and a final page leaves it out.
+     */
+    #[Optional('next_step')]
+    public ?string $nextStep;
 
     /**
      * `new SpaceSearchResponse()` is missing required properties by the API.
@@ -68,13 +76,15 @@ final class SpaceSearchResponse implements BaseModel
      *
      * @param list<Space|array<string,mixed>> $spaces
      */
-    public static function with(array $spaces, bool $hasNextPage, string $nextCursor): self
+    public static function with(array $spaces, bool $hasNextPage, string $nextCursor, ?string $nextStep = null): self
     {
         $self = new self;
 
         $self['spaces'] = $spaces;
         $self['hasNextPage'] = $hasNextPage;
         $self['nextCursor'] = $nextCursor;
+
+        null !== $nextStep && $self['nextStep'] = $nextStep;
 
         return $self;
     }
@@ -107,6 +117,17 @@ final class SpaceSearchResponse implements BaseModel
     {
         $self = clone $this;
         $self['nextCursor'] = $nextCursor;
+
+        return $self;
+    }
+
+    /**
+     * What to do next. Only a page with more pages has it, and a final page leaves it out.
+     */
+    public function withNextStep(?string $nextStep): self
+    {
+        $self = clone $this;
+        $self['nextStep'] = $nextStep;
 
         return $self;
     }

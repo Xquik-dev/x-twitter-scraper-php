@@ -29,10 +29,13 @@ use XTwitterScraper\PaginatedTweets\Skipped;
  *   topicFilter?: null|TopicFilterSummary|TopicFilterSummaryShape,
  *   filteredCount?: int|null,
  *   readBackTo?: \DateTimeInterface|null,
+ *   hiddenTimeline?: bool|null,
  *   windowComplete?: bool|null,
+ *   endReason?: CoverageEndReason|value-of<CoverageEndReason>|null,
  *   searchedQuery?: string|null,
  *   searchContext?: SearchContext|array<string,mixed>|null,
  *   skipped?: list<Skipped|array<string,mixed>>|null,
+ *   nextStep?: string|null,
  * }
  */
 final class PaginatedTweets implements BaseModel
@@ -75,10 +78,24 @@ final class PaginatedTweets implements BaseModel
     public ?\DateTimeInterface $readBackTo;
 
     /**
+     * Present on an empty last page when X shows this account's timeline to nobody. The page is empty because of that, so it doesn't mean the account posted nothing. A retry returns the same page.
+     */
+    #[Optional]
+    public ?bool $hiddenTimeline;
+
+    /**
      * Present on a last page whose sources all read past its start time.
      */
     #[Optional]
     public ?bool $windowComplete;
+
+    /**
+     * Present on a last page that X cut short. `stalled` means X returned no new results 2 times in a row, 30 s apart. The list may hold more. Read it again later without cursor.
+     *
+     * @var value-of<CoverageEndReason>|null $endReason
+     */
+    #[Optional(enum: CoverageEndReason::class)]
+    public ?string $endReason;
 
     /**
      * The query that ran, when it differs from your q.
@@ -99,6 +116,12 @@ final class PaginatedTweets implements BaseModel
      */
     #[Optional(list: Skipped::class)]
     public ?array $skipped;
+
+    /**
+     * What to do next. Only a page with more pages has it, and a final page leaves it out.
+     */
+    #[Optional('next_step')]
+    public ?string $nextStep;
 
     /**
      * `new PaginatedTweets()` is missing required properties by the API.
@@ -132,6 +155,7 @@ final class PaginatedTweets implements BaseModel
      * @param TopicFilterSummary|TopicFilterSummaryShape|null $topicFilter
      * @param SearchContext|array<string,mixed>|null $searchContext
      * @param list<Skipped|array<string,mixed>>|null $skipped
+     * @param CoverageEndReason|value-of<CoverageEndReason>|null $endReason
      */
     public static function with(
         bool $hasNextPage,
@@ -141,10 +165,13 @@ final class PaginatedTweets implements BaseModel
         TopicFilterSummary|array|null $topicFilter = null,
         ?int $filteredCount = null,
         ?\DateTimeInterface $readBackTo = null,
+        ?bool $hiddenTimeline = null,
         ?bool $windowComplete = null,
         ?string $searchedQuery = null,
         SearchContext|array|null $searchContext = null,
-        ?array $skipped = null
+        ?array $skipped = null,
+        CoverageEndReason|string|null $endReason = null,
+        ?string $nextStep = null
     ): self {
         $self = new self;
 
@@ -159,13 +186,19 @@ final class PaginatedTweets implements BaseModel
 
         null !== $readBackTo && $self['readBackTo'] = $readBackTo;
 
+        null !== $hiddenTimeline && $self['hiddenTimeline'] = $hiddenTimeline;
+
         null !== $windowComplete && $self['windowComplete'] = $windowComplete;
+
+        null !== $endReason && $self['endReason'] = $endReason;
 
         null !== $searchedQuery && $self['searchedQuery'] = $searchedQuery;
 
         null !== $searchContext && $self['searchContext'] = $searchContext;
 
         null !== $skipped && $self['skipped'] = $skipped;
+
+        null !== $nextStep && $self['nextStep'] = $nextStep;
 
         return $self;
     }
@@ -246,12 +279,36 @@ final class PaginatedTweets implements BaseModel
     }
 
     /**
+     * Present on an empty last page when X shows this account's timeline to nobody. The page is empty because of that, so it doesn't mean the account posted nothing. A retry returns the same page.
+     */
+    public function withHiddenTimeline(?bool $hiddenTimeline): self
+    {
+        $self = clone $this;
+        $self['hiddenTimeline'] = $hiddenTimeline;
+
+        return $self;
+    }
+
+    /**
      * Present on a last page whose sources all read past its start time.
      */
     public function withWindowComplete(?bool $windowComplete): self
     {
         $self = clone $this;
         $self['windowComplete'] = $windowComplete;
+
+        return $self;
+    }
+
+    /**
+     * Present on a last page that X cut short. `stalled` means X returned no new results 2 times in a row, 30 s apart. The list may hold more. Read it again later without cursor.
+     *
+     * @param CoverageEndReason|value-of<CoverageEndReason>|null $endReason
+     */
+    public function withEndReason(CoverageEndReason|string|null $endReason): self
+    {
+        $self = clone $this;
+        $self['endReason'] = $endReason;
 
         return $self;
     }
@@ -289,6 +346,17 @@ final class PaginatedTweets implements BaseModel
     {
         $self = clone $this;
         $self['skipped'] = $skipped;
+
+        return $self;
+    }
+
+    /**
+     * What to do next. Only a page with more pages has it, and a final page leaves it out.
+     */
+    public function withNextStep(?string $nextStep): self
+    {
+        $self = clone $this;
+        $self['nextStep'] = $nextStep;
 
         return $self;
     }

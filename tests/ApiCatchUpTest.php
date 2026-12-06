@@ -13,12 +13,39 @@ use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\RequestInterface;
 use XTwitterScraper\ActivityLogRow;
 use XTwitterScraper\Client;
+use XTwitterScraper\X\AccountConnectionAttempts\AccountConnectionAttemptGetResponse\XAccountConnectionAttemptSuccess;
+use XTwitterScraper\X\AccountConnectionLinks\AccountConnectionLinkListParams;
+use XTwitterScraper\X\AccountConnectionLinks\AccountConnectionLinkNewResponse;
+use XTwitterScraper\X\AccountConnectionLinks\XAccountConnectionLink;
+use XTwitterScraper\X\Accounts\AccountNewResponse\XAccountConnectionAttemptPending;
+use XTwitterScraper\X\Accounts\AccountReauthResponse;
+use XTwitterScraper\X\Users\UserRetrieveMentionsParams;
+use XTwitterScraper\X\Users\UserRetrieveMentionsParams\OwnThreads;
 
 /**
  * @internal
  */
 final class ApiCatchUpTest extends TestCase
 {
+    private const CONNECT_LINK = [
+        'object' => 'x_account_connection_link',
+        'id' => 'xlink_AAAAAAAAAAAAAAAA',
+        'purpose' => 'connect',
+        'status' => 'pending',
+        'reference' => 'user-42',
+        'returnUrl' => 'https://example.com/connected',
+        'accountId' => null,
+        'xUserId' => null,
+        'xUsername' => null,
+        'health' => null,
+        'failure' => null,
+        'createdAt' => '2025-01-15T12:00:00Z',
+        'expiresAt' => '2025-01-15T12:30:00Z',
+        'completedAt' => null,
+    ];
+
+    private const PENDING_ATTEMPT = '{"object":"x_account_connection_attempt","id":"xatt_0123456789abcdef0123456789abcdef","status":"pending","pollAfterMs":1000}';
+
     private MockClient $transporter;
 
     private Client $client;
@@ -113,6 +140,284 @@ final class ApiCatchUpTest extends TestCase
         $this->assertCount(1, $rows);
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(ActivityLogRow::class, $rows[0]);
+    }
+
+    #[Test]
+    public function testAConnectLinkSendsItsOptionsUnderTheirAPINames(): void
+    {
+        $this->respond(
+            'application/json',
+            json_encode(self::CONNECT_LINK + ['url' => 'https://example.com/connect#token'], JSON_THROW_ON_ERROR),
+        );
+
+        $link = $this->client->x->accountConnectionLinks->create(
+            accountID: '42',
+            reference: 'user-42',
+            returnURL: 'https://example.com/connected',
+        );
+
+        $this->assertSame('POST', $this->lastRequest()->getMethod());
+        $this->assertStringEndsWith('/x/account-connection-links', $this->lastRequest()->getUri()->getPath());
+        $this->assertEquals(
+            ['accountId' => '42', 'reference' => 'user-42', 'returnUrl' => 'https://example.com/connected'],
+            json_decode((string) $this->lastRequest()->getBody(), true),
+        );
+        $this->assertSame('https://example.com/connect#token', $link->url);
+    }
+
+    #[Test]
+    public function testAConnectLinkIsReadByItsID(): void
+    {
+        $this->respond('application/json', json_encode(self::CONNECT_LINK, JSON_THROW_ON_ERROR));
+
+        $link = $this->client->x->accountConnectionLinks->retrieve('xlink_AAAAAAAAAAAAAAAA');
+
+        $this->assertSame('GET', $this->lastRequest()->getMethod());
+        $this->assertStringEndsWith(
+            '/x/account-connection-links/xlink_AAAAAAAAAAAAAAAA',
+            $this->lastRequest()->getUri()->getPath(),
+        );
+        $this->assertSame('user-42', $link->reference);
+        $this->assertNull($link->accountID);
+    }
+
+    #[Test]
+    public function testAConnectLinkIsRevokedByItsID(): void
+    {
+        $this->respond('application/json', '{"success":true}');
+
+        $result = $this->client->x->accountConnectionLinks->delete('xlink_AAAAAAAAAAAAAAAA');
+
+        $this->assertSame('DELETE', $this->lastRequest()->getMethod());
+        $this->assertStringEndsWith(
+            '/x/account-connection-links/xlink_AAAAAAAAAAAAAAAA',
+            $this->lastRequest()->getUri()->getPath(),
+        );
+        $this->assertTrue($result->success);
+    }
+
+    #[Test]
+    public function testConnectLinksAreListedNewestFirstWithLimitAndCursor(): void
+    {
+        $keyLink = ['apiKeyId' => '17'] + self::CONNECT_LINK;
+        $dashboardLink = ['id' => 'xlink_BBBBBBBBBBBBBBBB', 'purpose' => 'reconnect', 'accountId' => '42', 'apiKeyId' => null] + self::CONNECT_LINK;
+        $this->respond(
+            'application/json',
+            json_encode(
+                ['links' => [$keyLink, $dashboardLink], 'hasMore' => true, 'nextCursor' => 'abc123'],
+                JSON_THROW_ON_ERROR,
+            ),
+        );
+
+        $page = $this->client->x->accountConnectionLinks->list(limit: 2, cursor: 'prev');
+
+        $this->assertSame('GET', $this->lastRequest()->getMethod());
+        $this->assertStringEndsWith('/x/account-connection-links', $this->lastRequest()->getUri()->getPath());
+        parse_str($this->lastRequest()->getUri()->getQuery(), $query);
+        $this->assertSame(['limit' => '2', 'cursor' => 'prev'], $query);
+        $this->assertTrue($page->hasMore);
+        $this->assertSame('abc123', $page->nextCursor);
+        $this->assertCount(2, $page->links);
+        $this->assertSame('xlink_AAAAAAAAAAAAAAAA', $page->links[0]->id);
+        $this->assertSame('17', $page->links[0]->apiKeyID);
+        $this->assertSame('42', $page->links[1]->accountID);
+        $this->assertNull($page->links[1]->apiKeyID);
+    }
+
+    #[Test]
+    public function testTheLastPageOfConnectLinksSendsNoQueryAndHasNoCursor(): void
+    {
+        $this->respond('application/json', '{"links":[],"hasMore":false}');
+
+        $page = $this->client->x->accountConnectionLinks->list();
+
+        $this->assertSame('', $this->lastRequest()->getUri()->getQuery());
+        $this->assertSame([], $page->links);
+        $this->assertFalse($page->hasMore);
+        $this->assertNull($page->nextCursor);
+    }
+
+    #[Test]
+    public function testTheRawConnectLinkListTakesItsParams(): void
+    {
+        $this->respond('application/json', '{"links":[],"hasMore":false}');
+
+        $response = $this->client->x->accountConnectionLinks->raw->list(
+            AccountConnectionLinkListParams::with(limit: 1, cursor: 'prev'),
+        );
+
+        parse_str($this->lastRequest()->getUri()->getQuery(), $query);
+        $this->assertSame(['limit' => '1', 'cursor' => 'prev'], $query);
+        $this->assertFalse($response->parse()->hasMore);
+    }
+
+    #[Test]
+    public function testANewConnectLinkNamesTheKeyThatMadeIt(): void
+    {
+        $this->respond(
+            'application/json',
+            json_encode(self::CONNECT_LINK + ['apiKeyId' => '17', 'url' => 'https://example.com/connect#token'], JSON_THROW_ON_ERROR),
+        );
+
+        $link = $this->client->x->accountConnectionLinks->create();
+
+        $this->assertSame('17', $link->apiKeyID);
+    }
+
+    #[Test]
+    public function testALinkADashboardSessionMadeReadsANullKey(): void
+    {
+        $this->respond('application/json', json_encode(['apiKeyId' => null] + self::CONNECT_LINK, JSON_THROW_ON_ERROR));
+
+        $link = $this->client->x->accountConnectionLinks->retrieve('xlink_AAAAAAAAAAAAAAAA');
+
+        $this->assertNull($link->apiKeyID);
+    }
+
+    #[Test]
+    public function testAConnectLinkWritesANullKeyAndBuildsWithOne(): void
+    {
+        $dashboard = json_decode(json_encode((new XAccountConnectionLink)->withApiKeyID(null), JSON_THROW_ON_ERROR), true);
+        $this->assertIsArray($dashboard);
+        $this->assertArrayHasKey('apiKeyId', $dashboard);
+        $this->assertNull($dashboard['apiKeyId']);
+
+        $link = XAccountConnectionLink::with(
+            id: 'xlink_AAAAAAAAAAAAAAAA',
+            accountID: null,
+            completedAt: null,
+            createdAt: new \DateTimeImmutable('2025-01-15T12:00:00Z'),
+            expiresAt: new \DateTimeImmutable('2025-01-15T12:30:00Z'),
+            failure: null,
+            health: null,
+            purpose: 'connect',
+            reference: null,
+            returnURL: null,
+            status: 'pending',
+            xUserID: null,
+            xUsername: null,
+            apiKeyID: '17',
+        );
+        $created = AccountConnectionLinkNewResponse::with(
+            id: 'xlink_AAAAAAAAAAAAAAAA',
+            accountID: null,
+            completedAt: null,
+            createdAt: new \DateTimeImmutable('2025-01-15T12:00:00Z'),
+            expiresAt: new \DateTimeImmutable('2025-01-15T12:30:00Z'),
+            failure: null,
+            health: null,
+            purpose: 'connect',
+            reference: null,
+            returnURL: null,
+            status: 'pending',
+            url: 'https://example.com/connect#token',
+            xUserID: null,
+            xUsername: null,
+            apiKeyID: '17',
+        );
+
+        $this->assertSame('17', $link->apiKeyID);
+        $this->assertSame('17', $created->apiKeyID);
+        $this->assertSame('18', $created->withApiKeyID('18')->apiKeyID);
+        $this->assertSame('17', $created->apiKeyID);
+    }
+
+    #[Test]
+    public function testAnAccountSendsItsConnectionAttemptID(): void
+    {
+        $this->respond('application/json', self::PENDING_ATTEMPT);
+
+        $answer = $this->client->x->accounts->create(
+            email: 'account@example.invalid',
+            password: '<ACCOUNT_PASSWORD>',
+            totpSecret: '<TOTP_SECRET>',
+            username: 'your_x_username',
+            connectionAttemptID: 'xatt_0123456789abcdef0123456789abcdef',
+        );
+
+        $body = json_decode((string) $this->lastRequest()->getBody(), true);
+        $this->assertIsArray($body);
+        $this->assertSame('xatt_0123456789abcdef0123456789abcdef', $body['connection_attempt_id']);
+        $this->assertInstanceOf(XAccountConnectionAttemptPending::class, $answer);
+    }
+
+    #[Test]
+    public function testAReauthStillRunningReadsAsAPendingAttempt(): void
+    {
+        $this->respond('application/json', self::PENDING_ATTEMPT);
+
+        $answer = $this->client->x->accounts->reauth(
+            '42',
+            password: '<ACCOUNT_PASSWORD>',
+            connectionAttemptID: 'xatt_0123456789abcdef0123456789abcdef',
+        );
+
+        $this->assertEquals(
+            ['password' => '<ACCOUNT_PASSWORD>', 'connection_attempt_id' => 'xatt_0123456789abcdef0123456789abcdef'],
+            json_decode((string) $this->lastRequest()->getBody(), true),
+        );
+        $this->assertInstanceOf(XAccountConnectionAttemptPending::class, $answer);
+        $this->assertSame(1000, $answer->pollAfterMs);
+    }
+
+    #[Test]
+    public function testAFinishedReauthStillReadsAsTheAccount(): void
+    {
+        $this->respond(
+            'application/json',
+            '{"id":"42","createdAt":"2025-01-15T12:00:00Z","health":"healthy","status":"active","xUserId":"1234567890","xUsername":"test_account"}',
+        );
+
+        $answer = $this->client->x->accounts->reauth('42', password: '<ACCOUNT_PASSWORD>');
+
+        $this->assertInstanceOf(AccountReauthResponse::class, $answer);
+        $this->assertSame('test_account', $answer->xUsername);
+    }
+
+    #[Test]
+    public function testAFinishedAttemptNamesTheConnectedAccount(): void
+    {
+        $this->respond(
+            'application/json',
+            '{"object":"x_account_connection_attempt","id":"xatt_0123456789abcdef0123456789abcdef","status":"success","accountId":"42"}',
+        );
+
+        $attempt = $this->client->x->accountConnectionAttempts->retrieve('xatt_0123456789abcdef0123456789abcdef');
+
+        $this->assertInstanceOf(XAccountConnectionAttemptSuccess::class, $attempt);
+        $this->assertSame('42', $attempt->accountID);
+    }
+
+    #[Test]
+    public function testAPostSendsItsMediaIDsUnderTheirAPIName(): void
+    {
+        $this->respond('application/json', '{}');
+
+        $this->client->x->tweets->create(
+            account: '@elonmusk',
+            idempotencyKey: 'write-1',
+            mediaIDs: ['2104371968258560001'],
+        );
+
+        $body = json_decode((string) $this->lastRequest()->getBody(), true);
+        $this->assertIsArray($body);
+        $this->assertSame(['2104371968258560001'], $body['media_ids']);
+    }
+
+    #[Test]
+    public function testAMentionsReadSendsOwnThreads(): void
+    {
+        $this->respond('application/json', '{"tweets":[],"has_next_page":false,"next_cursor":""}');
+
+        $this->client->x->users->retrieveMentions('44196397', replies: 'exclude', ownThreads: OwnThreads::EXCLUDE);
+
+        parse_str($this->lastRequest()->getUri()->getQuery(), $query);
+        $this->assertSame('exclude', $query['replies'] ?? null);
+        $this->assertSame('exclude', $query['ownThreads'] ?? null);
+
+        $params = UserRetrieveMentionsParams::with(ownThreads: 'exclude');
+        $this->assertSame('exclude', $params->ownThreads);
+        $this->assertSame('exclude', (new UserRetrieveMentionsParams)->withOwnThreads(OwnThreads::EXCLUDE)->ownThreads);
     }
 
     private function respond(string $contentType, string $text): void

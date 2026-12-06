@@ -18,6 +18,7 @@ use XTwitterScraper\UserAffiliateLabel;
 use XTwitterScraper\UserHighlightsInfo;
 use XTwitterScraper\UserIdentityVerification;
 use XTwitterScraper\UserTipJar;
+use XTwitterScraper\UserWorkExperienceEntry;
 use XTwitterScraper\X\Communities\CommunityGetInfoResponse\Community\MembersFacepile\Birthdate;
 use XTwitterScraper\X\Communities\CommunityGetInfoResponse\Community\MembersFacepile\UsernameChanges;
 use XTwitterScraper\X\Communities\CommunityGetInfoResponse\Community\MembersFacepile\VerificationReason;
@@ -101,6 +102,7 @@ use XTwitterScraper\X\Communities\CommunityGetInfoResponse\Community\MembersFace
  *   verificationReason?: VerificationReason|array<string,mixed>|null,
  *   communityRole?: string|null,
  *   profileBio?: array<string,mixed>|null,
+ *   workExperience?: list<UserWorkExperienceEntry|array<string,mixed>>|null,
  * }
  */
 final class MembersFacepile implements BaseModel
@@ -495,6 +497,14 @@ final class MembersFacepile implements BaseModel
     public ?array $profileBio;
 
     /**
+     * Public work history entries shown on the profile.
+     *
+     * @var list<UserWorkExperienceEntry>|null $workExperience
+     */
+    #[Optional(list: UserWorkExperienceEntry::class)]
+    public ?array $workExperience;
+
+    /**
      * `new MembersFacepile()` is missing required properties by the API.
      *
      * To enforce required parameters use
@@ -533,8 +543,9 @@ final class MembersFacepile implements BaseModel
      * @param list<string>|null $advertiserAccountServiceLevels
      * @param VerificationReason|array<string,mixed>|null $verificationReason
      * @param array<string,mixed>|null $profileBio
+     * @param list<UserWorkExperienceEntry|array<string,mixed>>|null $workExperience
      */
-    public static function with(string $id, ?string $username = null, ?string $name = null, ?string $description = null, ?int $followers = null, ?int $following = null, ?bool $verified = null, ?bool $isBlueVerified = null, ?bool $isVerified = null, ?string $profilePicture = null, ?string $profilePictureOriginal = null, ?string $coverPicture = null, ?string $profileBannerUrl = null, ?string $location = null, AccountBasedIn|array|null $accountBasedIn = null, ?bool $accountBasedInUnavailable = null, ?bool $accountBasedInAccurate = null, ?string $connectedVia = null, ?bool $connectedViaAccurate = null, ?string $affiliateUsername = null, ?string $email = null, ProfileContactInfo|array|null $contactInfo = null, UsernameChanges|array|null $usernameChanges = null, Birthdate|array|null $birthdate = null, ?\DateTimeInterface $retweetedAt = null, ?string $createdAt = null, ?int $statusesCount = null, ?int $mediaCount = null, ?bool $protected = null, ?string $url = null, ?int $favouritesCount = null, ?bool $hasCustomTimelines = null, ?bool $isTranslator = null, ?array $withheldInCountries = null, ?string $withheldScope = null, ?bool $possiblySensitive = null, ?array $professional = null, ?array $grokTranslatedBio = null, ?array $pinnedTweetIDs = null, ?bool $isAutomated = null, ?string $automatedBy = null, ?bool $unavailable = null, ?string $unavailableReason = null, ?string $verifiedType = null, UserAffiliateLabel|array|null $affiliatesHighlightedLabel = null, ?int $businessAccountAffiliatesCount = null, ?int $creatorSubscriptionsCount = null, ?bool $hasGraduatedAccess = null, ?bool $hasHiddenSubscriptionsOnProfile = null, UserHighlightsInfo|array|null $highlightsInfo = null, UserIdentityVerification|array|null $identityVerification = null, ?bool $isProfileTranslatable = null, ?string $parodyCommentaryFanLabel = null, ?string $profileDescriptionLanguage = null, ?string $profileImageShape = null, ?string $profileInterstitialType = null, ?bool $profileSortEnabled = null, ?string $profileTranslatorType = null, ?string $redirectsToUsername = null, ?bool $superFollowEligible = null, ?bool $superFollowsUserProfileActive = null, UserTipJar|array|null $tipJar = null, ?int $listedCount = null, ?int $fastFollowersCount = null, ?int $normalFollowersCount = null, ?bool $defaultProfile = null, ?bool $defaultProfileImage = null, ?bool $hasExtendedProfile = null, ?bool $isTranslationEnabled = null, ?bool $geoEnabled = null, ?string $advertiserAccountType = null, ?array $advertiserAccountServiceLevels = null, ?string $businessProfileState = null, ?int $subscribersCount = null, VerificationReason|array|null $verificationReason = null, ?string $communityRole = null, ?array $profileBio = null): self
+    public static function with(string $id, ?string $username = null, ?string $name = null, ?string $description = null, ?int $followers = null, ?int $following = null, ?bool $verified = null, ?bool $isBlueVerified = null, ?bool $isVerified = null, ?string $profilePicture = null, ?string $profilePictureOriginal = null, ?string $coverPicture = null, ?string $profileBannerUrl = null, ?string $location = null, AccountBasedIn|array|null $accountBasedIn = null, ?bool $accountBasedInUnavailable = null, ?bool $accountBasedInAccurate = null, ?string $connectedVia = null, ?bool $connectedViaAccurate = null, ?string $affiliateUsername = null, ?string $email = null, ProfileContactInfo|array|null $contactInfo = null, UsernameChanges|array|null $usernameChanges = null, Birthdate|array|null $birthdate = null, ?\DateTimeInterface $retweetedAt = null, ?string $createdAt = null, ?int $statusesCount = null, ?int $mediaCount = null, ?bool $protected = null, ?string $url = null, ?int $favouritesCount = null, ?bool $hasCustomTimelines = null, ?bool $isTranslator = null, ?array $withheldInCountries = null, ?string $withheldScope = null, ?bool $possiblySensitive = null, ?array $professional = null, ?array $grokTranslatedBio = null, ?array $pinnedTweetIDs = null, ?bool $isAutomated = null, ?string $automatedBy = null, ?bool $unavailable = null, ?string $unavailableReason = null, ?string $verifiedType = null, UserAffiliateLabel|array|null $affiliatesHighlightedLabel = null, ?int $businessAccountAffiliatesCount = null, ?int $creatorSubscriptionsCount = null, ?bool $hasGraduatedAccess = null, ?bool $hasHiddenSubscriptionsOnProfile = null, UserHighlightsInfo|array|null $highlightsInfo = null, UserIdentityVerification|array|null $identityVerification = null, ?bool $isProfileTranslatable = null, ?string $parodyCommentaryFanLabel = null, ?string $profileDescriptionLanguage = null, ?string $profileImageShape = null, ?string $profileInterstitialType = null, ?bool $profileSortEnabled = null, ?string $profileTranslatorType = null, ?string $redirectsToUsername = null, ?bool $superFollowEligible = null, ?bool $superFollowsUserProfileActive = null, UserTipJar|array|null $tipJar = null, ?int $listedCount = null, ?int $fastFollowersCount = null, ?int $normalFollowersCount = null, ?bool $defaultProfile = null, ?bool $defaultProfileImage = null, ?bool $hasExtendedProfile = null, ?bool $isTranslationEnabled = null, ?bool $geoEnabled = null, ?string $advertiserAccountType = null, ?array $advertiserAccountServiceLevels = null, ?string $businessProfileState = null, ?int $subscribersCount = null, VerificationReason|array|null $verificationReason = null, ?string $communityRole = null, ?array $profileBio = null, ?array $workExperience = null): self
     {
         $self = new self;
 
@@ -616,6 +627,7 @@ final class MembersFacepile implements BaseModel
         null !== $verificationReason && $self['verificationReason'] = $verificationReason;
         null !== $communityRole && $self['communityRole'] = $communityRole;
         null !== $profileBio && $self['profileBio'] = $profileBio;
+        null !== $workExperience && $self['workExperience'] = $workExperience;
 
         return $self;
     }
@@ -1405,6 +1417,19 @@ final class MembersFacepile implements BaseModel
     {
         $self = clone $this;
         $self['profileBio'] = $profileBio;
+
+        return $self;
+    }
+
+    /**
+     * Public work history entries shown on the profile.
+     *
+     * @param list<UserWorkExperienceEntry|array<string,mixed>>|null $workExperience
+     */
+    public function withWorkExperience(?array $workExperience): self
+    {
+        $self = clone $this;
+        $self['workExperience'] = $workExperience;
 
         return $self;
     }

@@ -24,7 +24,10 @@ use XTwitterScraper\Core\Contracts\BaseModel;
  *   users: list<UserProfile|UserProfileShape>,
  *   filteredCount?: int|null,
  *   scanLimit?: UserListScanLimit|array<string,mixed>|null,
+ *   windowComplete?: bool|null,
+ *   endReason?: CoverageEndReason|value-of<CoverageEndReason>|null,
  *   diagnostic?: UserListCoverageDiagnostic|array<string,mixed>|null,
+ *   nextStep?: string|null,
  * }
  */
 final class PaginatedUsers implements BaseModel
@@ -55,10 +58,30 @@ final class PaginatedUsers implements BaseModel
     public ?UserListScanLimit $scanLimit;
 
     /**
+     * Present on the last page of an empty list whose profile counts 0 accounts in it.
+     */
+    #[Optional]
+    public ?bool $windowComplete;
+
+    /**
+     * Present on a last page that X cut short. `stalled` means X returned no new results 2 times in a row, 30 s apart. The list may hold more. Read it again later without cursor.
+     *
+     * @var value-of<CoverageEndReason>|null $endReason
+     */
+    #[Optional(enum: CoverageEndReason::class)]
+    public ?string $endReason;
+
+    /**
      * How completely the list came back, with its counts.
      */
     #[Optional]
     public ?UserListCoverageDiagnostic $diagnostic;
+
+    /**
+     * What to do next. Only a page with more pages has it, and a final page leaves it out.
+     */
+    #[Optional('next_step')]
+    public ?string $nextStep;
 
     /**
      * `new PaginatedUsers()` is missing required properties by the API.
@@ -87,6 +110,7 @@ final class PaginatedUsers implements BaseModel
      * @param list<UserProfile|UserProfileShape> $users
      * @param UserListScanLimit|array<string,mixed>|null $scanLimit
      * @param UserListCoverageDiagnostic|array<string,mixed>|null $diagnostic
+     * @param CoverageEndReason|value-of<CoverageEndReason>|null $endReason
      */
     public static function with(
         bool $hasNextPage,
@@ -94,7 +118,10 @@ final class PaginatedUsers implements BaseModel
         array $users,
         ?int $filteredCount = null,
         UserListScanLimit|array|null $scanLimit = null,
-        UserListCoverageDiagnostic|array|null $diagnostic = null
+        UserListCoverageDiagnostic|array|null $diagnostic = null,
+        ?bool $windowComplete = null,
+        CoverageEndReason|string|null $endReason = null,
+        ?string $nextStep = null
     ): self {
         $self = new self;
 
@@ -107,6 +134,12 @@ final class PaginatedUsers implements BaseModel
         null !== $scanLimit && $self['scanLimit'] = $scanLimit;
 
         null !== $diagnostic && $self['diagnostic'] = $diagnostic;
+
+        null !== $windowComplete && $self['windowComplete'] = $windowComplete;
+
+        null !== $endReason && $self['endReason'] = $endReason;
+
+        null !== $nextStep && $self['nextStep'] = $nextStep;
 
         return $self;
     }
@@ -171,6 +204,41 @@ final class PaginatedUsers implements BaseModel
     {
         $self = clone $this;
         $self['diagnostic'] = $diagnostic;
+
+        return $self;
+    }
+
+    /**
+     * Present on the last page of an empty list whose profile counts 0 accounts in it.
+     */
+    public function withWindowComplete(?bool $windowComplete): self
+    {
+        $self = clone $this;
+        $self['windowComplete'] = $windowComplete;
+
+        return $self;
+    }
+
+    /**
+     * Present on a last page that X cut short. `stalled` means X returned no new results 2 times in a row, 30 s apart. The list may hold more. Read it again later without cursor.
+     *
+     * @param CoverageEndReason|value-of<CoverageEndReason>|null $endReason
+     */
+    public function withEndReason(CoverageEndReason|string|null $endReason): self
+    {
+        $self = clone $this;
+        $self['endReason'] = $endReason;
+
+        return $self;
+    }
+
+    /**
+     * What to do next. Only a page with more pages has it, and a final page leaves it out.
+     */
+    public function withNextStep(?string $nextStep): self
+    {
+        $self = clone $this;
+        $self['nextStep'] = $nextStep;
 
         return $self;
     }

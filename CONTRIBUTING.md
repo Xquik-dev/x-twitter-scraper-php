@@ -17,15 +17,30 @@ Install the locked development dependencies.
 
 Never commit credentials or runtime environment files.
 
-## Generated Code
+## Change the SDK by Hand
 
-Most SDK files come from the public OpenAPI contract.
+Maintainers write and review every file in this repository by hand.
+No code generator runs.
 
-Preserve generated method names and response contracts.
+When the API changes, the API coverage and API fields checks fail.
+Each failure names the operation or field that the SDK lacks.
+Add each one in the style of the code around it.
 
-Avoid generated-file changes when a generator fix exists.
+1. Add the method to its service in `src/Services`.
+2. Add its params and response models under `src/`.
+3. Add its tests in `tests/Services`.
+4. Add a line to the `Unreleased` section of `CHANGELOG.md`.
 
-Place stable examples outside generated directories.
+Keep every change additive.
+Never remove or rename a public method, parameter, class, property, or the `xquik/x-twitter-scraper` package.
+Add a new parameter after the ones the last release has, `requestOptions` included, so a call that passes arguments by position still binds them.
+`tests/request-signatures.txt` records every public method of the last release that takes `requestOptions`.
+`RequestSignaturesTest` fails when a recorded parameter moves, is renamed, narrows its type or turns required, and when a recorded method gains a required parameter or goes away.
+To rename something, add the new name beside the old one and keep the old one working.
+
+`excluded-operations.json` lists each API operation the SDK leaves out, with the reason.
+
+Each request sends `X-Xquik-SDK: php`, which Xquik reads to count SDK requests.
 
 ## Verify Changes
 
@@ -50,6 +65,10 @@ Semgrep 1.180 cannot parse a named argument called `list`, which PHP 8 allows. T
 For a clean tree whose commit is on GitHub, it posts the `xquik-local-checks` commit status.
 Pull requests need that status to merge. Pass `--no-status` to skip posting.
 
+When `git config checklocal.runner` names a command, `bin/check-local` runs that command with the checkout's path and its own arguments instead.
+A maintainer can use it to run the checks on another machine, and `bin/release-local` runs its checks the same way.
+Set `CHECK_LOCAL_HERE=1` to run them here anyway.
+
 The dependency audit blocks every advisory in a package the SDK ships and every abandoned package.
 Severity never excuses a finding, and a Composer ignore rule blocks too.
 It also blocks development-only advisories unless `audit-exceptions.json` lists them.
@@ -65,7 +84,7 @@ Add regression tests for every corrected defect.
 
 Dynamic coverage measures the runtime core and service facades.
 
-PHPStan validates every generated SDK type.
+PHPStan validates every SDK type.
 
 `TEST_API_BASE_URL` accepts literal loopback IPv4 only.
 
@@ -125,6 +144,9 @@ Follow [SECURITY.md](SECURITY.md) for private reporting.
 ## Releases
 
 Maintainers release from their own machine, not from GitHub Actions.
+
+The pull request that updates the version also runs `php scripts/record-request-signatures.php`, which records the new release in `tests/request-signatures.txt`.
+It refuses while the record already names the current version, and while a recorded call would bind differently.
 
 After the version and changelog update reaches `main`, run this from a clean `main`.
 

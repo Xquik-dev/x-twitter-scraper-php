@@ -8,6 +8,7 @@ use XTwitterScraper\Core\Attributes\Optional;
 use XTwitterScraper\Core\Attributes\Required;
 use XTwitterScraper\Core\Concerns\SdkModel;
 use XTwitterScraper\Core\Contracts\BaseModel;
+use XTwitterScraper\CoverageEndReason;
 use XTwitterScraper\SearchTweet;
 use XTwitterScraper\X\Tweets\TweetGetRepliesResponse\Diagnostic;
 use XTwitterScraper\X\Tweets\TweetGetRepliesResponse\SearchContext;
@@ -25,7 +26,9 @@ use XTwitterScraper\X\Tweets\TweetGetRepliesResponse\SearchContext;
  *   nestedReplies?: list<mixed>|null,
  *   filteredCount?: int|null,
  *   readBackTo?: \DateTimeInterface|null,
+ *   hiddenTimeline?: bool|null,
  *   windowComplete?: bool|null,
+ *   endReason?: CoverageEndReason|value-of<CoverageEndReason>|null,
  *   searchedQuery?: string|null,
  *   searchContext?: SearchContext|array<string,mixed>|null,
  *   limitReached?: bool|null,
@@ -34,6 +37,7 @@ use XTwitterScraper\X\Tweets\TweetGetRepliesResponse\SearchContext;
  *   partialBefore?: \DateTimeInterface|null,
  *   unreachedReplies?: int|null,
  *   message?: string|null,
+ *   nextStep?: string|null,
  * }
  */
 final class TweetGetRepliesResponse implements BaseModel
@@ -78,10 +82,24 @@ final class TweetGetRepliesResponse implements BaseModel
     public ?\DateTimeInterface $readBackTo;
 
     /**
+     * Present on an empty last page when X shows this account's timeline to nobody. The page is empty because of that, so it doesn't mean the account posted nothing. A retry returns the same page.
+     */
+    #[Optional]
+    public ?bool $hiddenTimeline;
+
+    /**
      * Present on a last page whose sources all read past its start time.
      */
     #[Optional]
     public ?bool $windowComplete;
+
+    /**
+     * Present on a last page that X cut short. `stalled` means X returned no new results 2 times in a row, 30 s apart. The list may hold more. Read it again later without cursor.
+     *
+     * @var value-of<CoverageEndReason>|null $endReason
+     */
+    #[Optional(enum: CoverageEndReason::class)]
+    public ?string $endReason;
 
     /**
      * The query that ran, when it differs from your q.
@@ -132,6 +150,12 @@ final class TweetGetRepliesResponse implements BaseModel
     public ?string $message;
 
     /**
+     * What to do next. Only a page with more pages has it, and a final page leaves it out.
+     */
+    #[Optional('next_step')]
+    public ?string $nextStep;
+
+    /**
      * `new TweetGetRepliesResponse()` is missing required properties by the API.
      *
      * To enforce required parameters use
@@ -162,6 +186,7 @@ final class TweetGetRepliesResponse implements BaseModel
      * @param Diagnostic|DiagnosticShape|null $diagnostic
      * @param list<mixed>|null $nestedReplies
      * @param SearchContext|array<string,mixed>|null $searchContext
+     * @param CoverageEndReason|value-of<CoverageEndReason>|null $endReason
      */
     public static function with(
         bool $hasNextPage,
@@ -171,6 +196,7 @@ final class TweetGetRepliesResponse implements BaseModel
         ?array $nestedReplies = null,
         ?int $filteredCount = null,
         ?\DateTimeInterface $readBackTo = null,
+        ?bool $hiddenTimeline = null,
         ?bool $windowComplete = null,
         ?string $searchedQuery = null,
         SearchContext|array|null $searchContext = null,
@@ -179,7 +205,9 @@ final class TweetGetRepliesResponse implements BaseModel
         ?int $hiddenReplies = null,
         ?\DateTimeInterface $partialBefore = null,
         ?int $unreachedReplies = null,
-        ?string $message = null
+        ?string $message = null,
+        CoverageEndReason|string|null $endReason = null,
+        ?string $nextStep = null
     ): self {
         $self = new self;
 
@@ -194,7 +222,11 @@ final class TweetGetRepliesResponse implements BaseModel
 
         null !== $readBackTo && $self['readBackTo'] = $readBackTo;
 
+        null !== $hiddenTimeline && $self['hiddenTimeline'] = $hiddenTimeline;
+
         null !== $windowComplete && $self['windowComplete'] = $windowComplete;
+
+        null !== $endReason && $self['endReason'] = $endReason;
 
         null !== $searchedQuery && $self['searchedQuery'] = $searchedQuery;
 
@@ -211,6 +243,8 @@ final class TweetGetRepliesResponse implements BaseModel
         null !== $unreachedReplies && $self['unreachedReplies'] = $unreachedReplies;
 
         null !== $message && $self['message'] = $message;
+
+        null !== $nextStep && $self['nextStep'] = $nextStep;
 
         return $self;
     }
@@ -291,12 +325,36 @@ final class TweetGetRepliesResponse implements BaseModel
     }
 
     /**
+     * Present on an empty last page when X shows this account's timeline to nobody. The page is empty because of that, so it doesn't mean the account posted nothing. A retry returns the same page.
+     */
+    public function withHiddenTimeline(?bool $hiddenTimeline): self
+    {
+        $self = clone $this;
+        $self['hiddenTimeline'] = $hiddenTimeline;
+
+        return $self;
+    }
+
+    /**
      * Present on a last page whose sources all read past its start time.
      */
     public function withWindowComplete(?bool $windowComplete): self
     {
         $self = clone $this;
         $self['windowComplete'] = $windowComplete;
+
+        return $self;
+    }
+
+    /**
+     * Present on a last page that X cut short. `stalled` means X returned no new results 2 times in a row, 30 s apart. The list may hold more. Read it again later without cursor.
+     *
+     * @param CoverageEndReason|value-of<CoverageEndReason>|null $endReason
+     */
+    public function withEndReason(CoverageEndReason|string|null $endReason): self
+    {
+        $self = clone $this;
+        $self['endReason'] = $endReason;
 
         return $self;
     }
@@ -387,6 +445,17 @@ final class TweetGetRepliesResponse implements BaseModel
     {
         $self = clone $this;
         $self['message'] = $message;
+
+        return $self;
+    }
+
+    /**
+     * What to do next. Only a page with more pages has it, and a final page leaves it out.
+     */
+    public function withNextStep(?string $nextStep): self
+    {
+        $self = clone $this;
+        $self['nextStep'] = $nextStep;
 
         return $self;
     }

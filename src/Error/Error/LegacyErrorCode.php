@@ -50,6 +50,16 @@ enum LegacyErrorCode: string
 
     case INVALID_JSON = 'invalid_json';
 
+    case INVALID_LANGUAGE = 'invalid_language';
+
+    case INVALID_LEAGUE = 'invalid_league';
+
+    case INVALID_GAME_ID = 'invalid_game_id';
+
+    case UNSUPPORTED_LEAGUE = 'unsupported_league';
+
+    case GAME_NOT_FOUND = 'game_not_found';
+
     case INSUFFICIENT_CREDITS = 'insufficient_credits';
 
     case LOGIN_COOLDOWN = 'login_cooldown';

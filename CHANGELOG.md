@@ -1,22 +1,65 @@
 # Changelog
 
-## Unreleased
+## 0.15.0 (2026-11-24)
+
+[Full changelog from v0.14.0 to v0.15.0](https://github.com/Xquik-dev/x-twitter-scraper-php/compare/v0.14.0...v0.15.0)
+
+Requests now wait up to 80 seconds by default, and posts and football games read 2 fields the API added.
 
 ### Features
 
+* The `timeout` request option now defaults to 80 seconds, up from 60, since some API reads take longer than a minute to answer. A `timeout` you pass works as before.
+* Every post model reads `communityUnavailable`, X's reason for showing no Community for the post, as `TweetCommunityUnavailable`, embedded posts included. It reads null when X names no reason.
+* `x->sports->listGames` adds `rankings` to each game, a list of `FootballPollRanking` with each ranked team's `teamID`, a key of `teams`, and its `rank`. It's empty when X ranks neither team, and for the NFL. `FootballScheduleGame::with()` takes it as an optional last argument, so a 0.14.0 call that builds a game keeps working.
+
+### Documentation
+
+* The README shows refreshed trust and usage numbers.
+
+## 0.14.0 (2026-11-17)
+
+[Full changelog from v0.13.5 to v0.14.0](https://github.com/Xquik-dev/x-twitter-scraper-php/compare/v0.13.5...v0.14.0)
+
+This release adds connect links, which you can create, read, revoke and list. Each one names the API key that made it, or null when a dashboard session made it. It also adds the 82 operations the SDK lacked, the analysis sources and filters, and the fields the API added since 0.13.5. Calls written for 0.13.5 keep working, positional arguments included. Extraction `ToolType` enums gain `USER_AFFILIATES`, so a `match` that lists every tool type needs an arm for it. 37 `ServiceContracts` interfaces change, 20 by gaining methods and 17 by giving existing methods new optional parameters, so a class that implements one must match the new signatures. `x->accounts->reauth` can now also return the 2 in-progress answers `create` gives, so check the answer's type before you read the account.
+
+### Features
+
+* `x->accountConnectionLinks->list` pages through your connect links, newest first, as `AccountConnectionLinkListResponse`. Pass `nextCursor` back as `cursor` while `hasMore` is true.
+* `XAccountConnectionLink` and `AccountConnectionLinkNewResponse` carry `apiKeyID`, the API key that made the link, or null when a dashboard session made it. With `list`, it finds the links a leaked key made, so you can revoke them.
+* `x->users->retrieveBatch` returns `notFoundIDs` and `suspendedIDs`, and `retrieveBatchTweets` returns those and `protectedIDs`. They split `unavailableIDs` by X's answer. `notFoundIDs` holds accounts that were deactivated or deleted, `suspendedIDs` the accounts X suspended, and `protectedIDs` the users whose posts only approved followers see. `UserGetBatchResponse` takes both as optional last arguments of `with()`, so a 0.13.5 call that builds one by position keeps working.
+* `PaginatedTweets`, `PaginatedTweets2`, `PaginatedUsers`, `SportsGamePosts` and `TweetGetRepliesResponse` carry `endReason`, a `CoverageEndReason` value present on a last page that X cut short. `stalled` means X returned no new results 2 times in a row, so the list may hold more. Read it again later without `cursor`.
+* The 6 `x->analysis` methods return `TweetAnalysisPage` with `unprocessedIDs`, the IDs of the posts or texts the time ran out for, or an empty list when each one finished. Send them again in `tweetIDs`, or those texts in `texts`. They cost nothing.
+* Every request sends `X-Xquik-SDK: php` beside the existing headers, so Xquik can count PHP SDK requests.
+* The 6 `x->analysis` methods and their params take `queries`, `usernames` and `listIDs`, which join several searches, accounts or Lists into 1 search, and `threadOf`, `repliesBy`, `mediaBy` and `likedBy`, which analyze 1 post's thread or 1 account's replies, media or likes.
+* The 6 `x->analysis` methods take `topic` and `imageShows`, and a filtered `TweetAnalysisPage` carries `topicFilter` or `imageFilter`. Send 1 of the 2, not both.
+* `x->users->retrieveMentions` takes `ownThreads`. With `replies: 'exclude'` it also leaves out replies to the author's own posts.
+* `PaginatedTweets`, `PaginatedTweets2`, `SportsGamePosts` and `TweetGetRepliesResponse` carry `hiddenTimeline`, present on an empty last page when X shows the account's timeline to nobody, so the page doesn't mean the account posted nothing.
+* Follower, following, verified follower, list member and list follower pages carry `windowComplete`, present on the last page of an empty list whose profile counts 0 accounts in it.
 * Extraction tool types gain `USER_AFFILIATES`.
 * `x->tweets->search`, `x->users->retrieveTweets`, `retrieveReplies` and `retrieveMedia` take `topic` and `imageShows`. `extractions->run` and `estimateCost` take both, and `x->media->download` takes `imageShows`.
 * A filtered page carries `topicFilter` or `imageFilter`, and each kept post carries `topicScore` or `imageScore`. Extraction jobs carry both summaries, and a media download carries `imageFilter`.
 * The SDK gains the 82 operations it lacked, including `activity`, `monitors->posts`, `x->analysis`, `x->broadcasts`, `x->communityNotes`, `x->jobs`, `x->spaces` and `x->sports`, plus the fields the API added on existing operations.
-* `monitors->list`, `webhooks->list`, `styles->list` and other methods that took no arguments take the parameters the API reads. Each one keeps `requestOptions` last, so pass it by name.
+* `monitors->list`, `webhooks->list`, `styles->list` and other methods that took no arguments take the parameters the API reads. Each one keeps `requestOptions` first, as in 0.13.5, so pass the new parameters by name.
+* `x->accountConnectionLinks->create` makes a link to a page Xquik hosts, where a person connects an X account with no Xquik signup. `retrieve` reads the link and its status, and `delete` revokes it. Treat `url` as a secret, since it holds the token.
+* `x->accounts->create` and `reauth` take `connectionAttemptID`, an ID you generate to read the attempt's status even if the response never reaches you. A finished attempt returns `accountID`.
+* `x->accounts->reauth` can also return `XAccountConnectionAttemptPending` or `XAccountConnectionChallenge`, the 2 answers `create` gives while a sign-in still runs or waits on an email code. A finished sign-in still returns `AccountReauthResponse`.
+* `x->tweets->create` takes `mediaIDs`, the IDs that `x->media->upload` returns. Send `media` or `mediaIDs`, not both.
 
 ### Bug Fixes
 
 * Reading an optional response field the API left out returns null instead of throwing an `Error`.
 
+### Documentation
+
+* The README leads with the install, the first call and live trust and usage numbers, names X (Twitter) in its title and prose, and says why Xquik costs less.
+* `CITATION.cff` gives the metadata to cite the SDK.
+* `CONTRIBUTING.md` says to change the SDK by hand, explains the API fields check and its reviewed lists, and documents the `checklocal.runner` hook and the positional signature record.
+
 ### Chores
 
+* `composer.lock` moves the development tool dependency `symfony/filesystem` from 7.4.18 to 7.4.23, and `composer.json` stops listing the deleted `.stats.yml` among archive exclusions. Callers see no difference.
 * `bin/check-local` compares every operation's fields with the live API spec.
+* When `git config checklocal.runner` names a command, `bin/check-local` hands its run to that command, so a maintainer can run the checks on another machine. `bin/release-local` checks the same way.
 
 ## 0.13.5 (2026-10-22)
 
