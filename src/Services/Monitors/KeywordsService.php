@@ -12,6 +12,7 @@ use XTwitterScraper\Client;
 use XTwitterScraper\Core\Exceptions\APIException;
 use XTwitterScraper\Core\Util;
 use XTwitterScraper\EventType;
+use XTwitterScraper\KeywordEventType;
 use XTwitterScraper\Monitors\Keywords\KeywordDeactivateResponse;
 use XTwitterScraper\Monitors\Keywords\KeywordGetResponse;
 use XTwitterScraper\Monitors\Keywords\KeywordListResponse;
@@ -45,7 +46,7 @@ final class KeywordsService implements KeywordsContract
      *
      * Creates a keyword monitor. Keyword monitors are unlimited. Active monitors check every 1 second and cost 30 credits per hour. Events and webhook deliveries are included. Creation requires available credits for the first hourly charge.
      *
-     * @param list<EventType|value-of<EventType>> $eventTypes array of event types to subscribe to
+     * @param list<KeywordEventType|EventType|value-of<KeywordEventType>> $eventTypes array of event types to subscribe to
      * @param string $query X search query to monitor. Whitespace is normalized.
      * @param RequestOpts|null $requestOptions
      * @param string|null $name Your own label for the keyword monitor. Its events carry it as monitorName.
@@ -94,7 +95,7 @@ final class KeywordsService implements KeywordsContract
      * Update keyword monitor
      *
      * @param string $id resource ID returned by the matching create or list endpoint
-     * @param list<EventType|value-of<EventType>> $eventTypes array of event types to subscribe to
+     * @param list<KeywordEventType|EventType|value-of<KeywordEventType>> $eventTypes array of event types to subscribe to
      * @param RequestOpts|null $requestOptions
      * @param string|null $name New label for the keyword monitor. Send null to remove it.
      *

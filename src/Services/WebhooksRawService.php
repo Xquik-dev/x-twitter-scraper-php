@@ -12,6 +12,7 @@ use XTwitterScraper\Client;
 use XTwitterScraper\Core\Contracts\BaseResponse;
 use XTwitterScraper\Core\Exceptions\APIException;
 use XTwitterScraper\EventType;
+use XTwitterScraper\PostEventType;
 use XTwitterScraper\RequestOptions;
 use XTwitterScraper\ServiceContracts\WebhooksRawContract;
 use XTwitterScraper\Webhooks\Webhook;
@@ -47,7 +48,7 @@ final class WebhooksRawService implements WebhooksRawContract
      * Create webhook
      *
      * @param array{
-     *   eventTypes: list<EventType|value-of<EventType>>, url: string
+     *   eventTypes: list<EventType|PostEventType|value-of<EventType>|value-of<PostEventType>>, url: string
      * }|WebhookCreateParams $params
      * @param RequestOpts|null $requestOptions
      *
@@ -81,7 +82,7 @@ final class WebhooksRawService implements WebhooksRawContract
      *
      * @param string $id resource ID returned by the matching create or list endpoint
      * @param array{
-     *   eventTypes?: list<EventType|value-of<EventType>>,
+     *   eventTypes?: list<EventType|PostEventType|value-of<EventType>|value-of<PostEventType>>,
      *   isActive?: bool,
      *   url?: string,
      * }|WebhookUpdateParams $params

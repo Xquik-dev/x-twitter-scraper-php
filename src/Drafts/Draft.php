@@ -22,6 +22,7 @@ use XTwitterScraper\Core\Contracts\BaseModel;
  *   text: string,
  *   goal?: string|null,
  *   topic?: string|null,
+ *   updatedAt?: \DateTimeInterface|null,
  * }
  */
 final class Draft implements BaseModel
@@ -43,6 +44,9 @@ final class Draft implements BaseModel
 
     #[Optional]
     public ?string $topic;
+
+    #[Required]
+    public \DateTimeInterface $updatedAt;
 
     /**
      * `new Draft()` is missing required properties by the API.
@@ -74,6 +78,7 @@ final class Draft implements BaseModel
         string $text,
         ?string $goal = null,
         ?string $topic = null,
+        ?\DateTimeInterface $updatedAt = null,
     ): self {
         $self = new self;
 
@@ -83,6 +88,8 @@ final class Draft implements BaseModel
 
         null !== $goal && $self['goal'] = $goal;
         null !== $topic && $self['topic'] = $topic;
+
+        $self['updatedAt'] = $updatedAt ?? $createdAt;
 
         return $self;
     }
@@ -99,6 +106,9 @@ final class Draft implements BaseModel
     {
         $self = clone $this;
         $self['createdAt'] = $createdAt;
+        if (!isset($self['updatedAt'])) {
+            $self['updatedAt'] = $createdAt;
+        }
 
         return $self;
     }
@@ -123,6 +133,14 @@ final class Draft implements BaseModel
     {
         $self = clone $this;
         $self['topic'] = $topic;
+
+        return $self;
+    }
+
+    public function withUpdatedAt(\DateTimeInterface $updatedAt): self
+    {
+        $self = clone $this;
+        $self['updatedAt'] = $updatedAt;
 
         return $self;
     }

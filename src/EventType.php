@@ -54,4 +54,22 @@ enum EventType: string
     case PROFILE_PINNED_TWEET_CHANGED = 'profile.pinned_tweet.changed';
 
     case PROFILE_UNAVAILABLE_CHANGED = 'profile.unavailable.changed';
+
+    case TWEET_DELETED = 'tweet.deleted';
+
+    case BROADCAST_STARTED = 'broadcast.started';
+
+    case SPACE_STARTED = 'space.started';
+
+    case FOLLOWING_ADDED = 'following.added';
+
+    case FOLLOWING_REMOVED = 'following.removed';
+
+    case FOLLOWER_ADDED = 'follower.added';
+
+    case FOLLOWER_REMOVED = 'follower.removed';
+
+    case PROFILE_FOLLOWERS_CHANGED = 'profile.followers.changed';
+
+    case PROFILE_FOLLOWING_CHANGED = 'profile.following.changed';
 }

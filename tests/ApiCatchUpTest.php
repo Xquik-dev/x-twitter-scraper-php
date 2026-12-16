@@ -13,11 +13,22 @@ use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\RequestInterface;
 use XTwitterScraper\ActivityLogRow;
 use XTwitterScraper\Client;
+use XTwitterScraper\Core\Conversion;
+use XTwitterScraper\Drafts\Draft;
+use XTwitterScraper\Error;
+use XTwitterScraper\Error\Error\StructuredError;
+use XTwitterScraper\Error\Error\StructuredError\Code;
+use XTwitterScraper\EventType;
+use XTwitterScraper\KeywordEventType;
+use XTwitterScraper\PostEventType;
+use XTwitterScraper\X\AccountConnectionAttempts\AccountConnectionAttemptGetResponse\XAccountConnectionAttemptFailed;
 use XTwitterScraper\X\AccountConnectionAttempts\AccountConnectionAttemptGetResponse\XAccountConnectionAttemptSuccess;
+use XTwitterScraper\X\AccountConnectionAttempts\AccountConnectionAttemptGetResponse\XAccountConnectionChallenge as AttemptChallenge;
 use XTwitterScraper\X\AccountConnectionLinks\AccountConnectionLinkListParams;
 use XTwitterScraper\X\AccountConnectionLinks\AccountConnectionLinkNewResponse;
 use XTwitterScraper\X\AccountConnectionLinks\XAccountConnectionLink;
 use XTwitterScraper\X\Accounts\AccountNewResponse\XAccountConnectionAttemptPending;
+use XTwitterScraper\X\Accounts\AccountNewResponse\XAccountConnectionChallenge;
 use XTwitterScraper\X\Accounts\AccountReauthResponse;
 use XTwitterScraper\X\Users\UserRetrieveMentionsParams;
 use XTwitterScraper\X\Users\UserRetrieveMentionsParams\OwnThreads;
@@ -418,6 +429,140 @@ final class ApiCatchUpTest extends TestCase
         $params = UserRetrieveMentionsParams::with(ownThreads: 'exclude');
         $this->assertSame('exclude', $params->ownThreads);
         $this->assertSame('exclude', (new UserRetrieveMentionsParams)->withOwnThreads(OwnThreads::EXCLUDE)->ownThreads);
+    }
+
+    #[Test]
+    public function testADraftListKeepsTheTimeOfTheLastEdit(): void
+    {
+        $this->respond('application/json', '{"drafts":[{"id":"42","text":"Revised","createdAt":"2025-01-15T12:00:00Z","updatedAt":"2025-01-16T09:30:00Z"}],"hasMore":false}');
+        $draft = $this->client->drafts->list()->drafts[0];
+        $this->assertSame('2025-01-16T09:30:00+00:00', $draft->updatedAt->format(DATE_ATOM));
+    }
+
+    #[Test]
+    public function testOlderBuildersStillSupplyTheNewResponseFields(): void
+    {
+        $created = new \DateTimeImmutable('2026-01-15T12:00:00Z');
+        $draft = (new Draft)->withID('42')->withText('Hello')->withCreatedAt($created);
+        $this->assertEquals($created, $draft->updatedAt);
+        $edited = new \DateTimeImmutable('2026-01-16T12:00:00Z');
+        $this->assertEquals($edited, $draft->withUpdatedAt($edited)->withCreatedAt($created)->updatedAt);
+
+        $challenge = XAccountConnectionChallenge::with('xch_1', $created, 'Enter the code', 'sample');
+        $this->assertSame('xch_1', $challenge->challengeID);
+        $this->assertSame('xch_2', $challenge->withID('xch_2')->challengeID);
+        $this->assertSame('xch_3', (new AttemptChallenge)->withChallengeID('xch_3')->id);
+    }
+
+    #[Test]
+    public function testAPostEventFilterAndItsDetailUseTheSameEventType(): void
+    {
+        $event = '{"id":"42","type":"post.reply.new","monitorId":"10","monitorType":"post","postId":"20","postUrl":"https://x.com/nasa/status/20","authorId":"11348282","authorUsername":"nasa","occurredAt":"2026-12-01T10:00:00Z","data":{}}';
+        $this->respond('application/json', '{"events":['.$event.'],"hasMore":false}');
+        $page = $this->client->events->list(eventType: PostEventType::POST_REPLY_NEW);
+        parse_str($this->lastRequest()->getUri()->getQuery(), $query);
+        $this->assertSame('post.reply.new', $query['eventType']);
+        $this->assertSame('post', $page->events[0]->monitorType);
+
+        $this->respond('application/json', $event);
+        $detail = $this->client->events->retrieve($page->events[0]->id);
+        $this->assertSame('post.reply.new', $detail->type);
+        $this->assertSame('20', $detail->postID);
+        $this->assertSame('https://x.com/nasa/status/20', $detail->postUrl);
+        $this->assertSame('11348282', $detail->authorID);
+        $this->assertSame('nasa', $detail->authorUsername);
+    }
+
+    #[Test]
+    public function testWebhooksAcceptBothAccountAndPostEvents(): void
+    {
+        $this->respond('application/json', '{"id":"9","eventTypes":["follower.added","post.edited"],"url":"https://example.com/events","createdAt":"2026-01-01T10:00:00Z","isActive":true}');
+        $hook = $this->client->webhooks->update('9', eventTypes: [EventType::FOLLOWER_ADDED, PostEventType::POST_EDITED]);
+        $this->assertJsonStringEqualsJsonString('{"eventTypes":["follower.added","post.edited"]}', (string) $this->lastRequest()->getBody());
+        $this->assertSame(['follower.added', 'post.edited'], $hook->eventTypes);
+    }
+
+    #[Test]
+    public function testKeywordMonitorsKeepExistingPostSelectionsAndRejectAccountChanges(): void
+    {
+        $this->respond('application/json', '{"id":"21","query":"space","eventTypes":["tweet.new","tweet.reply"],"isActive":true,"createdAt":"2026-01-01T10:00:00Z","nextBillingAt":"2026-01-01T11:00:00Z"}');
+        $monitor = $this->client->monitors->keywords->create([EventType::TWEET_NEW, KeywordEventType::TWEET_REPLY], 'space');
+        $this->assertJsonStringEqualsJsonString('{"query":"space","eventTypes":["tweet.new","tweet.reply"]}', (string) $this->lastRequest()->getBody());
+        $this->assertSame(['tweet.new', 'tweet.reply'], $monitor->eventTypes);
+
+        $this->expectException(\InvalidArgumentException::class);
+        $this->client->monitors->keywords->update($monitor->id, eventTypes: [EventType::PROFILE_BIO_CHANGED]);
+    }
+
+    #[Test]
+    public function testAnEmailChallengeUsesItsOwnIDForSubmission(): void
+    {
+        $wire = '{"object":"x_account_connection_challenge","status":"requires_email_code","id":"xch_1","challengeId":"xch_1","username":"sample","message":"Enter the code","expiresAt":"2026-12-01T10:00:00Z"}';
+        $this->respond('application/json', $wire);
+        $created = $this->client->x->accounts->create('account@example.invalid', '<ACCOUNT_PASSWORD>', '<TOTP_SECRET>', 'sample');
+        $this->assertInstanceOf(XAccountConnectionChallenge::class, $created);
+        $this->assertSame('xch_1', $created->challengeID);
+
+        $this->respond('application/json', $wire);
+        $reauth = $this->client->x->accounts->reauth('42', password: '<ACCOUNT_PASSWORD>');
+        $this->assertInstanceOf(XAccountConnectionChallenge::class, $reauth);
+        $this->assertSame('xch_1', $reauth->challengeID);
+
+        $this->respond('application/json', $wire);
+        $attempt = $this->client->x->accountConnectionAttempts->retrieve('xatt_1');
+        $this->assertInstanceOf(AttemptChallenge::class, $attempt);
+        $this->assertSame('xch_1', $attempt->challengeID);
+
+        $this->respond('application/json', str_replace('xch_1', 'xch_2', $wire));
+        $next = $this->client->x->accountConnectionChallenges->submit($attempt->challengeID, '123456');
+        $this->assertStringEndsWith('/x/account-connection-challenges/xch_1/submit', $this->lastRequest()->getUri()->getPath());
+        $this->assertSame('requires_email_code', $next->status);
+        $this->assertSame('xch_2', $next->challengeID);
+        $this->assertNull($next->xUserID);
+    }
+
+    #[Test]
+    public function testAConnectionFailureCanOmitTheWait(): void
+    {
+        $this->respond('application/json', '{"object":"x_account_connection_attempt","status":"failed","id":"xatt_1","error":"login_cooldown","retryable":true,"retryAfterMs":300000}');
+        $timed = $this->client->x->accountConnectionAttempts->retrieve('xatt_1');
+        $this->assertInstanceOf(XAccountConnectionAttemptFailed::class, $timed);
+        $this->assertSame(300000, $timed->retryAfterMs);
+
+        $this->respond('application/json', '{"object":"x_account_connection_attempt","status":"failed","id":"xatt_2","error":"login_failed","retryable":false}');
+        $final = $this->client->x->accountConnectionAttempts->retrieve('xatt_2');
+        $this->assertInstanceOf(XAccountConnectionAttemptFailed::class, $final);
+        $this->assertNull($final->retryAfterMs);
+    }
+
+    #[Test]
+    public function testErrorGuidancePreservesNestedFieldsAndSkippedEntries(): void
+    {
+        $cursor = Conversion::coerce(Error::class, value: [
+            'error' => ['code' => 'unsupported_cursor_parameter', 'type' => 'invalid_request_error', 'message' => 'Unknown parameter', 'reason' => 'offset', 'next_step' => 'Send cursor.'],
+            'parameter' => 'offset',
+            'required' => ['cursor'],
+        ]);
+        $this->assertInstanceOf(Error::class, $cursor);
+        $this->assertInstanceOf(StructuredError::class, $cursor->error);
+        $this->assertSame(Code::UNSUPPORTED_CURSOR_PARAMETER->value, $cursor->error->code);
+        $this->assertSame('offset', $cursor->error->reason);
+        $this->assertSame('Send cursor.', $cursor->error->nextStep);
+        $this->assertSame('offset', $cursor->parameter);
+        $this->assertSame(['cursor'], $cursor->required);
+
+        $fields = Conversion::coerce(Error::class, value: [
+            'error' => 'unknown_field',
+            'allowedFields' => ['author.username'],
+            'fieldErrors' => [['code' => 'unknown_field', 'field' => 'author.usrname', 'path' => 'query.fields', 'message' => 'Unknown field', 'suggestion' => 'author.username']],
+        ]);
+        $this->assertInstanceOf(Error::class, $fields);
+        $this->assertSame(['author.username'], $fields->allowedFields);
+        $this->assertSame('author.username', $fields->fieldErrors[0]->suggestion ?? null);
+
+        $batch = Conversion::coerce(Error::class, value: ['error' => 'invalid_tweet_id', 'skipped' => [['entry' => 'x.com/nasa', 'reason' => 'Profile URL']]]);
+        $this->assertInstanceOf(Error::class, $batch);
+        $this->assertSame('x.com/nasa', $batch->skipped[0]->entry ?? null);
     }
 
     private function respond(string $contentType, string $text): void

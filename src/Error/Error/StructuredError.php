@@ -8,6 +8,7 @@ declare(strict_types=1);
 
 namespace XTwitterScraper\Error\Error;
 
+use XTwitterScraper\Core\Attributes\Optional;
 use XTwitterScraper\Core\Attributes\Required;
 use XTwitterScraper\Core\Concerns\SdkModel;
 use XTwitterScraper\Core\Contracts\BaseModel;
@@ -16,7 +17,9 @@ use XTwitterScraper\Error\Error\StructuredError\Type;
 
 /**
  * @phpstan-type StructuredErrorShape = array{
- *   code: Code|value-of<Code>, message: string, type: Type|value-of<Type>
+ *   code: Code|value-of<Code>, message: string, type: Type|value-of<Type>,
+ *   reason?: string|null,
+ *   nextStep?: string|null,
  * }
  */
 final class StructuredError implements BaseModel
@@ -34,6 +37,12 @@ final class StructuredError implements BaseModel
     /** @var value-of<Type> $type */
     #[Required(enum: Type::class)]
     public string $type;
+
+    #[Optional]
+    public ?string $reason;
+
+    #[Optional('next_step')]
+    public ?string $nextStep;
 
     /**
      * `new StructuredError()` is missing required properties by the API.
@@ -65,13 +74,18 @@ final class StructuredError implements BaseModel
     public static function with(
         Code|string $code,
         string $message,
-        Type|string $type
+        Type|string $type,
+        ?string $reason = null,
+        ?string $nextStep = null,
     ): self {
         $self = new self;
 
         $self['code'] = $code;
         $self['message'] = $message;
         $self['type'] = $type;
+
+        null !== $reason && $self['reason'] = $reason;
+        null !== $nextStep && $self['nextStep'] = $nextStep;
 
         return $self;
     }
@@ -102,6 +116,22 @@ final class StructuredError implements BaseModel
     {
         $self = clone $this;
         $self['type'] = $type;
+
+        return $self;
+    }
+
+    public function withReason(?string $reason): self
+    {
+        $self = clone $this;
+        $self['reason'] = $reason;
+
+        return $self;
+    }
+
+    public function withNextStep(?string $nextStep): self
+    {
+        $self = clone $this;
+        $self['nextStep'] = $nextStep;
 
         return $self;
     }

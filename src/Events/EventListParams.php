@@ -13,6 +13,8 @@ use XTwitterScraper\Core\Concerns\SdkModel;
 use XTwitterScraper\Core\Concerns\SdkParams;
 use XTwitterScraper\Core\Contracts\BaseModel;
 use XTwitterScraper\EventType;
+use XTwitterScraper\PostEventType;
+use XTwitterScraper\WebhookEventType;
 
 /**
  * List events.
@@ -21,7 +23,7 @@ use XTwitterScraper\EventType;
  *
  * @phpstan-type EventListParamsShape = array{
  *   cursor?: string|null,
- *   eventType?: null|EventType|value-of<EventType>,
+ *   eventType?: null|EventType|PostEventType|value-of<EventType>|value-of<PostEventType>,
  *   keywordMonitorID?: string|null,
  *   limit?: int|null,
  *   monitorID?: string|null,
@@ -43,9 +45,9 @@ final class EventListParams implements BaseModel
     /**
      * Filter events by type.
      *
-     * @var value-of<EventType>|null $eventType
+     * @var value-of<EventType>|value-of<PostEventType>|null $eventType
      */
-    #[Optional(enum: EventType::class)]
+    #[Optional(union: WebhookEventType::class)]
     public ?string $eventType;
 
     /**
@@ -82,11 +84,11 @@ final class EventListParams implements BaseModel
      *
      * You must use named parameters to construct any parameters with a default value.
      *
-     * @param EventType|value-of<EventType>|null $eventType
+     * @param EventType|PostEventType|value-of<EventType>|value-of<PostEventType>|null $eventType
      */
     public static function with(
         ?string $cursor = null,
-        EventType|string|null $eventType = null,
+        EventType|PostEventType|string|null $eventType = null,
         ?string $keywordMonitorID = null,
         ?int $limit = null,
         ?string $monitorID = null,
@@ -119,9 +121,9 @@ final class EventListParams implements BaseModel
     /**
      * Filter events by type.
      *
-     * @param EventType|value-of<EventType> $eventType
+     * @param EventType|PostEventType|value-of<EventType>|value-of<PostEventType> $eventType
      */
-    public function withEventType(EventType|string $eventType): self
+    public function withEventType(EventType|PostEventType|string $eventType): self
     {
         $self = clone $this;
         $self['eventType'] = $eventType;

@@ -16,6 +16,7 @@ use XTwitterScraper\Events\EventDetail;
 use XTwitterScraper\Events\EventListResponse;
 use XTwitterScraper\Events\EventStreamParams\IncludeModel;
 use XTwitterScraper\EventType;
+use XTwitterScraper\PostEventType;
 use XTwitterScraper\RequestOptions;
 use XTwitterScraper\ServiceContracts\EventsContract;
 
@@ -65,7 +66,7 @@ final class EventsService implements EventsContract
      * List events
      *
      * @param string $cursor previous nextCursor
-     * @param EventType|value-of<EventType> $eventType Filter events by type
+     * @param EventType|PostEventType|value-of<EventType>|value-of<PostEventType> $eventType Filter events by type
      * @param string $keywordMonitorID keyword monitor ID
      * @param int $limit Maximum number of items to return (1-100, default 50). For paid per-result endpoints, the returned count may be lower when remaining credits cannot cover the requested page. If zero paid results are affordable, the endpoint returns 402 insufficient_credits.
      * @param string $monitorID account monitor ID
@@ -76,7 +77,7 @@ final class EventsService implements EventsContract
      */
     public function list(
         ?string $cursor = null,
-        EventType|string|null $eventType = null,
+        EventType|PostEventType|string|null $eventType = null,
         ?string $keywordMonitorID = null,
         int $limit = 50,
         ?string $monitorID = null,

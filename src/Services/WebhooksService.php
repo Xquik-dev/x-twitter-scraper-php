@@ -12,6 +12,7 @@ use XTwitterScraper\Client;
 use XTwitterScraper\Core\Exceptions\APIException;
 use XTwitterScraper\Core\Util;
 use XTwitterScraper\EventType;
+use XTwitterScraper\PostEventType;
 use XTwitterScraper\RequestOptions;
 use XTwitterScraper\ServiceContracts\WebhooksContract;
 use XTwitterScraper\Webhooks\Webhook;
@@ -48,7 +49,7 @@ final class WebhooksService implements WebhooksContract
      *
      * Create webhook
      *
-     * @param list<EventType|value-of<EventType>> $eventTypes array of event types to subscribe to
+     * @param list<EventType|PostEventType|value-of<EventType>|value-of<PostEventType>> $eventTypes array of event types to subscribe to
      * @param string $url HTTPS URL
      * @param RequestOpts|null $requestOptions
      *
@@ -73,7 +74,7 @@ final class WebhooksService implements WebhooksContract
      * Update webhook
      *
      * @param string $id resource ID returned by the matching create or list endpoint
-     * @param list<EventType|value-of<EventType>> $eventTypes array of event types to subscribe to
+     * @param list<EventType|PostEventType|value-of<EventType>|value-of<PostEventType>> $eventTypes array of event types to subscribe to
      * @param RequestOpts|null $requestOptions
      *
      * @throws APIException

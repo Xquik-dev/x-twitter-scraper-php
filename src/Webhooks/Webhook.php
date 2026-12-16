@@ -12,6 +12,8 @@ use XTwitterScraper\Core\Attributes\Required;
 use XTwitterScraper\Core\Concerns\SdkModel;
 use XTwitterScraper\Core\Contracts\BaseModel;
 use XTwitterScraper\EventType;
+use XTwitterScraper\PostEventType;
+use XTwitterScraper\WebhookEventType;
 use XTwitterScraper\Webhooks\Webhook\DeliveryStatus;
 
 /**
@@ -22,7 +24,7 @@ use XTwitterScraper\Webhooks\Webhook\DeliveryStatus;
  *   consecutiveFailures: int,
  *   createdAt: \DateTimeInterface,
  *   deliveryStatus: DeliveryStatus|value-of<DeliveryStatus>,
- *   eventTypes: list<EventType|value-of<EventType>>,
+ *   eventTypes: list<EventType|PostEventType|value-of<EventType>|value-of<PostEventType>>,
  *   failureHardCap: int,
  *   isActive: bool,
  *   url: string,
@@ -56,9 +58,9 @@ final class Webhook implements BaseModel
     /**
      * Array of event types to subscribe to.
      *
-     * @var list<value-of<EventType>> $eventTypes
+     * @var list<value-of<EventType>|value-of<PostEventType>> $eventTypes
      */
-    #[Required(list: EventType::class)]
+    #[Required(list: WebhookEventType::class)]
     public array $eventTypes;
 
     /**
@@ -115,7 +117,7 @@ final class Webhook implements BaseModel
      * You must use named parameters to construct any parameters with a default value.
      *
      * @param DeliveryStatus|value-of<DeliveryStatus> $deliveryStatus
-     * @param list<EventType|value-of<EventType>> $eventTypes
+     * @param list<EventType|PostEventType|value-of<EventType>|value-of<PostEventType>> $eventTypes
      */
     public static function with(
         string $id,
@@ -185,7 +187,7 @@ final class Webhook implements BaseModel
     /**
      * Array of event types to subscribe to.
      *
-     * @param list<EventType|value-of<EventType>> $eventTypes
+     * @param list<EventType|PostEventType|value-of<EventType>|value-of<PostEventType>> $eventTypes
      */
     public function withEventTypes(array $eventTypes): self
     {

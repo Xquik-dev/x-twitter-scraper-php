@@ -14,6 +14,8 @@ use XTwitterScraper\Core\Concerns\SdkModel;
 use XTwitterScraper\Core\Contracts\BaseModel;
 use XTwitterScraper\Events\Event\MonitorType;
 use XTwitterScraper\EventType;
+use XTwitterScraper\PostEventType;
+use XTwitterScraper\WebhookEventType;
 
 /**
  * Monitor event summary with source metadata and occurrence time.
@@ -24,7 +26,7 @@ use XTwitterScraper\EventType;
  *   monitorID: string,
  *   monitorType: MonitorType|value-of<MonitorType>,
  *   occurredAt: \DateTimeInterface,
- *   type: EventType|value-of<EventType>,
+ *   type: EventType|PostEventType|value-of<EventType>|value-of<PostEventType>,
  *   keywordMonitorID?: string|null,
  *   query?: string|null,
  *   username?: string|null,
@@ -66,11 +68,11 @@ final class Event implements BaseModel
     public \DateTimeInterface $occurredAt;
 
     /**
-     * Type of monitor event fired when account activity occurs.
+     * Event from an account, keyword or post monitor.
      *
-     * @var value-of<EventType> $type
+     * @var value-of<EventType>|value-of<PostEventType> $type
      */
-    #[Required(enum: EventType::class)]
+    #[Required(union: WebhookEventType::class)]
     public string $type;
 
     /**
@@ -166,7 +168,7 @@ final class Event implements BaseModel
      *
      * @param array<string,mixed> $data
      * @param MonitorType|value-of<MonitorType> $monitorType
-     * @param EventType|value-of<EventType> $type
+     * @param EventType|PostEventType|value-of<EventType>|value-of<PostEventType> $type
      */
     public static function with(
         string $id,
@@ -174,7 +176,7 @@ final class Event implements BaseModel
         string $monitorID,
         MonitorType|string $monitorType,
         \DateTimeInterface $occurredAt,
-        EventType|string $type,
+        EventType|PostEventType|string $type,
         ?string $keywordMonitorID = null,
         ?string $query = null,
         ?string $username = null,
@@ -265,11 +267,11 @@ final class Event implements BaseModel
     }
 
     /**
-     * Type of monitor event fired when account activity occurs.
+     * Event from an account, keyword or post monitor.
      *
-     * @param EventType|value-of<EventType> $type
+     * @param EventType|PostEventType|value-of<EventType>|value-of<PostEventType> $type
      */
-    public function withType(EventType|string $type): self
+    public function withType(EventType|PostEventType|string $type): self
     {
         $self = clone $this;
         $self['type'] = $type;

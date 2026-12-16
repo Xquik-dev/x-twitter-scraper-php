@@ -16,4 +16,6 @@ enum MonitorType: string
     case ACCOUNT = 'account';
 
     case KEYWORD = 'keyword';
+
+    case POST = 'post';
 }

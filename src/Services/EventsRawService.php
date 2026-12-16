@@ -17,6 +17,7 @@ use XTwitterScraper\Events\EventListParams;
 use XTwitterScraper\Events\EventListResponse;
 use XTwitterScraper\Events\EventStreamParams;
 use XTwitterScraper\EventType;
+use XTwitterScraper\PostEventType;
 use XTwitterScraper\RequestOptions;
 use XTwitterScraper\ServiceContracts\EventsRawContract;
 
@@ -65,7 +66,7 @@ final class EventsRawService implements EventsRawContract
      *
      * @param array{
      *   cursor?: string,
-     *   eventType?: value-of<EventType>,
+     *   eventType?: value-of<EventType>|value-of<PostEventType>,
      *   keywordMonitorID?: string,
      *   limit?: int,
      *   monitorID?: string,

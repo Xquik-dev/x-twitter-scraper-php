@@ -16,19 +16,20 @@ use XTwitterScraper\X\AccountConnectionChallenges\AccountConnectionChallengeSubm
 use XTwitterScraper\X\AccountConnectionChallenges\AccountConnectionChallengeSubmitResponse\ObjectModel;
 
 /**
- * Sanitized X account summary returned by connect and reauth.
+ * The connected account or the next email challenge.
  *
  * @phpstan-type AccountConnectionChallengeSubmitResponseShape = array{
  *   id: string,
- *   createdAt: \DateTimeInterface,
- *   health: Health|value-of<Health>,
- *   status: 'active',
- *   xUserID: string,
- *   xUsername: string,
+ *   createdAt?: \DateTimeInterface|null,
+ *   health?: Health|value-of<Health>|null,
+ *   status: 'active'|'requires_email_code',
+ *   xUserID?: string|null,
+ *   xUsername?: string|null,
  *   object?: ObjectModel|value-of<ObjectModel>|null,
  *   expiresAt?: \DateTimeInterface|null,
  *   message?: string|null,
  *   username?: string|null,
+ *   challengeID?: string|null,
  * }
  */
 final class AccountConnectionChallengeSubmitResponse implements BaseModel
@@ -36,25 +37,25 @@ final class AccountConnectionChallengeSubmitResponse implements BaseModel
     /** @use SdkModel<AccountConnectionChallengeSubmitResponseShape> */
     use SdkModel;
 
-    /** @var 'active' $status */
+    /** @var 'active'|'requires_email_code' $status */
     #[Required]
     public string $status = 'active';
 
     #[Required]
     public string $id;
 
-    #[Required]
-    public \DateTimeInterface $createdAt;
+    #[Optional]
+    public ?\DateTimeInterface $createdAt;
 
-    /** @var value-of<Health> $health */
-    #[Required(enum: Health::class)]
-    public string $health;
+    /** @var value-of<Health>|null $health */
+    #[Optional(enum: Health::class)]
+    public ?string $health;
 
-    #[Required('xUserId')]
-    public string $xUserID;
+    #[Optional('xUserId')]
+    public ?string $xUserID;
 
-    #[Required]
-    public string $xUsername;
+    #[Optional]
+    public ?string $xUsername;
 
     /**
      * @var value-of<ObjectModel>|null $object
@@ -70,6 +71,9 @@ final class AccountConnectionChallengeSubmitResponse implements BaseModel
 
     #[Optional]
     public ?string $username;
+
+    #[Optional('challengeId')]
+    public ?string $challengeID;
 
     /**
      * `new AccountConnectionChallengeSubmitResponse()` is missing required properties by the API.
@@ -114,7 +118,8 @@ final class AccountConnectionChallengeSubmitResponse implements BaseModel
         ObjectModel|string|null $object = null,
         ?\DateTimeInterface $expiresAt = null,
         ?string $message = null,
-        ?string $username = null
+        ?string $username = null,
+        ?string $challengeID = null,
     ): self {
         $self = new self;
 
@@ -131,6 +136,8 @@ final class AccountConnectionChallengeSubmitResponse implements BaseModel
         null !== $message && $self['message'] = $message;
 
         null !== $username && $self['username'] = $username;
+
+        null !== $challengeID && $self['challengeID'] = $challengeID;
 
         return $self;
     }
@@ -163,7 +170,7 @@ final class AccountConnectionChallengeSubmitResponse implements BaseModel
     }
 
     /**
-     * @param 'active' $status
+     * @param 'active'|'requires_email_code' $status
      */
     public function withStatus(string $status): self
     {
@@ -220,6 +227,14 @@ final class AccountConnectionChallengeSubmitResponse implements BaseModel
     {
         $self = clone $this;
         $self['username'] = $username;
+
+        return $self;
+    }
+
+    public function withChallengeID(?string $challengeID): self
+    {
+        $self = clone $this;
+        $self['challengeID'] = $challengeID;
 
         return $self;
     }

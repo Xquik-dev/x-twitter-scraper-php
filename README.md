@@ -114,6 +114,22 @@ cmp "$archive" rebuilt.zip
 Create value objects with named parameters, as in `TweetMedia::with(mediaURL: $preview, type: 'photo', url: $url)`.
 Builders also work, as in `(new TweetMedia)->withURL($url)`.
 
+### Read post events
+
+Filter the event list by a post event type. Fetch the details to see the monitored post and its author.
+
+```php
+use XTwitterScraper\PostEventType;
+
+$page = $client->events->list(eventType: PostEventType::POST_REPLY_NEW);
+foreach ($page->events as $event) {
+    $detail = $client->events->retrieve($event->id);
+    echo $detail->authorUsername, ' ', $detail->postUrl, PHP_EOL;
+}
+```
+
+For keyword monitors, pass values such as `KeywordEventType::TWEET_NEW` and `KeywordEventType::TWEET_REPLY`. Webhooks accept both account and post events.
+
 ### Handling errors
 
 Connection failures and non-2xx responses throw an `APIException` subclass.

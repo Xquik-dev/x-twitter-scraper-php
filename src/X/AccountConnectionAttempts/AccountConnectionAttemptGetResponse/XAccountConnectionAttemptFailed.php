@@ -19,6 +19,7 @@ use XTwitterScraper\Core\Contracts\BaseModel;
  *   retryable: bool,
  *   status: 'failed',
  *   reason?: string|null,
+ *   retryAfterMs?: int|null,
  * }
  */
 final class XAccountConnectionAttemptFailed implements BaseModel
@@ -45,6 +46,9 @@ final class XAccountConnectionAttemptFailed implements BaseModel
 
     #[Optional]
     public ?string $reason;
+
+    #[Optional]
+    public ?int $retryAfterMs;
 
     /**
      * `new XAccountConnectionAttemptFailed()` is missing required properties by the API.
@@ -77,7 +81,8 @@ final class XAccountConnectionAttemptFailed implements BaseModel
         string $id,
         string $error,
         bool $retryable,
-        ?string $reason = null
+        ?string $reason = null,
+        ?int $retryAfterMs = null,
     ): self {
         $self = new self;
 
@@ -86,6 +91,8 @@ final class XAccountConnectionAttemptFailed implements BaseModel
         $self['retryable'] = $retryable;
 
         null !== $reason && $self['reason'] = $reason;
+
+        null !== $retryAfterMs && $self['retryAfterMs'] = $retryAfterMs;
 
         return $self;
     }
@@ -140,6 +147,14 @@ final class XAccountConnectionAttemptFailed implements BaseModel
     {
         $self = clone $this;
         $self['reason'] = $reason;
+
+        return $self;
+    }
+
+    public function withRetryAfterMs(?int $retryAfterMs): self
+    {
+        $self = clone $this;
+        $self['retryAfterMs'] = $retryAfterMs;
 
         return $self;
     }
