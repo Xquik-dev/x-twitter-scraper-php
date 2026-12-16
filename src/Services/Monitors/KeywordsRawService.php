@@ -12,6 +12,7 @@ use XTwitterScraper\Client;
 use XTwitterScraper\Core\Contracts\BaseResponse;
 use XTwitterScraper\Core\Exceptions\APIException;
 use XTwitterScraper\EventType;
+use XTwitterScraper\KeywordEventType;
 use XTwitterScraper\Monitors\Keywords\KeywordCreateParams;
 use XTwitterScraper\Monitors\Keywords\KeywordDeactivateResponse;
 use XTwitterScraper\Monitors\Keywords\KeywordGetResponse;
@@ -42,7 +43,7 @@ final class KeywordsRawService implements KeywordsRawContract
      * Creates a keyword monitor. Keyword monitors are unlimited. Active monitors check every 1 second and cost 30 credits per hour. Events and webhook deliveries are included. Creation requires available credits for the first hourly charge.
      *
      * @param array{
-     *   eventTypes: list<EventType|value-of<EventType>>, query: string
+     *   eventTypes: list<KeywordEventType|EventType|value-of<KeywordEventType>>, query: string
      * }|KeywordCreateParams $params
      * @param RequestOpts|null $requestOptions
      *
@@ -58,6 +59,8 @@ final class KeywordsRawService implements KeywordsRawContract
             $params,
             $requestOptions,
         );
+
+        self::validateEvents($parsed);
 
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
@@ -101,7 +104,7 @@ final class KeywordsRawService implements KeywordsRawContract
      *
      * @param string $id resource ID returned by the matching create or list endpoint
      * @param array{
-     *   eventTypes?: list<EventType|value-of<EventType>>, isActive?: bool
+     *   eventTypes?: list<KeywordEventType|EventType|value-of<KeywordEventType>>, isActive?: bool
      * }|KeywordUpdateParams $params
      * @param RequestOpts|null $requestOptions
      *
@@ -118,6 +121,8 @@ final class KeywordsRawService implements KeywordsRawContract
             $params,
             $requestOptions,
         );
+
+        self::validateEvents($parsed);
 
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
@@ -183,5 +188,24 @@ final class KeywordsRawService implements KeywordsRawContract
             options: $requestOptions,
             convert: KeywordDeactivateResponse::class,
         );
+    }
+
+    /** @param array<string,mixed> $params */
+    private static function validateEvents(array $params): void
+    {
+        if (!isset($params['eventTypes'])) {
+            return;
+        }
+
+        $events = $params['eventTypes'];
+        if (!is_array($events) || [] === $events || count($events) > 10) {
+            throw new \InvalidArgumentException('Choose 1 to 10 keyword events.');
+        }
+
+        foreach ($events as $event) {
+            if (!is_string($event) || null === KeywordEventType::tryFrom($event)) {
+                throw new \InvalidArgumentException('Choose a supported keyword event.');
+            }
+        }
     }
 }

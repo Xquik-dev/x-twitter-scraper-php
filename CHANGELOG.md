@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Listed drafts include `updatedAt`. Post events identify the monitored post and its author.
+- Filter events and subscribe to webhooks with `PostEventType` or `EventType`. Keyword monitors accept the 10 events in `KeywordEventType` and reject unsupported choices before sending the request.
+- Email challenges expose `challengeID`. Failed attempts can include `retryAfterMs`. Check the status after you submit a code. A second challenge has no connected account fields.
+- Errors expose parameter names, field suggestions, missing permissions and skipped post entries. Structured errors include `reason` and `nextStep`.
+
 ## 0.15.0 (2026-11-24)
 
 [Full changelog from v0.14.0 to v0.15.0](https://github.com/Xquik-dev/x-twitter-scraper-php/compare/v0.14.0...v0.15.0)

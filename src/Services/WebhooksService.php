@@ -12,6 +12,7 @@ use XTwitterScraper\Client;
 use XTwitterScraper\Core\Exceptions\APIException;
 use XTwitterScraper\Core\Util;
 use XTwitterScraper\EventType;
+use XTwitterScraper\PostEventType;
 use XTwitterScraper\RequestOptions;
 use XTwitterScraper\ServiceContracts\WebhooksContract;
 use XTwitterScraper\Webhooks\Webhook;
@@ -48,7 +49,7 @@ final class WebhooksService implements WebhooksContract
      *
      * Create webhook
      *
-     * @param list<EventType|value-of<EventType>> $eventTypes array of event types to subscribe to
+     * @param list<EventType|PostEventType|value-of<EventType>|value-of<PostEventType>> $eventTypes array of event types to subscribe to
      * @param string $url HTTPS URL
      * @param RequestOpts|null $requestOptions
      *
@@ -73,7 +74,7 @@ final class WebhooksService implements WebhooksContract
      * Update webhook
      *
      * @param string $id resource ID returned by the matching create or list endpoint
-     * @param list<EventType|value-of<EventType>> $eventTypes array of event types to subscribe to
+     * @param list<EventType|PostEventType|value-of<EventType>|value-of<PostEventType>> $eventTypes array of event types to subscribe to
      * @param RequestOpts|null $requestOptions
      *
      * @throws APIException
@@ -220,7 +221,7 @@ final class WebhooksService implements WebhooksContract
      *
      * Returns a t.me link to @XquikBot that connects a Telegram chat to the account's monitor events. Opening it & pressing Start connects the chat, which then gets each alert as a message. Alerts that wait together come as 1 digest. A busy chat gets 5 quick messages, then 1 every 30 s. Only 1 message a minute rings. The link works once, within 15 minutes. The chat appears in the webhook list with the URL `telegram:<chat ID>`, with deliveries, retries & resume as any webhook. In the chat, /stop pauses its alerts. It costs no credits.
      *
-     * @param list<EventType|value-of<EventType>>|null $eventTypes array of event types to subscribe to
+     * @param list<EventType|PostEventType|value-of<EventType>|value-of<PostEventType>>|null $eventTypes array of event types to subscribe to
      * @param RequestOpts|null $requestOptions
      *
      * @throws APIException

@@ -13,6 +13,7 @@ use XTwitterScraper\Core\Attributes\Required;
 use XTwitterScraper\Core\Concerns\SdkModel;
 use XTwitterScraper\Core\Contracts\BaseModel;
 use XTwitterScraper\EventType;
+use XTwitterScraper\KeywordEventType;
 use XTwitterScraper\Monitors\Keywords\KeywordListResponse\Monitor\PausedReason;
 
 /**
@@ -21,7 +22,7 @@ use XTwitterScraper\Monitors\Keywords\KeywordListResponse\Monitor\PausedReason;
  * @phpstan-type MonitorShape = array{
  *   id: string,
  *   createdAt: \DateTimeInterface,
- *   eventTypes: list<EventType|value-of<EventType>>,
+ *   eventTypes: list<KeywordEventType|EventType|value-of<KeywordEventType>>,
  *   isActive: bool,
  *   nextBillingAt: \DateTimeInterface,
  *   query: string,
@@ -42,11 +43,11 @@ final class Monitor implements BaseModel
     public \DateTimeInterface $createdAt;
 
     /**
-     * Array of event types to subscribe to.
+     * Post events supported by keyword monitors.
      *
-     * @var list<value-of<EventType>> $eventTypes
+     * @var list<value-of<KeywordEventType>> $eventTypes
      */
-    #[Required(list: EventType::class)]
+    #[Required(list: KeywordEventType::class)]
     public array $eventTypes;
 
     #[Required]
@@ -118,7 +119,7 @@ final class Monitor implements BaseModel
      *
      * You must use named parameters to construct any parameters with a default value.
      *
-     * @param list<EventType|value-of<EventType>> $eventTypes
+     * @param list<KeywordEventType|EventType|value-of<KeywordEventType>> $eventTypes
      * @param PausedReason|value-of<PausedReason>|null $pausedReason
      */
     public static function with(
@@ -167,9 +168,9 @@ final class Monitor implements BaseModel
     }
 
     /**
-     * Array of event types to subscribe to.
+     * Post events supported by keyword monitors.
      *
-     * @param list<EventType|value-of<EventType>> $eventTypes
+     * @param list<KeywordEventType|EventType|value-of<KeywordEventType>> $eventTypes
      */
     public function withEventTypes(array $eventTypes): self
     {

@@ -14,6 +14,8 @@ use XTwitterScraper\Core\Concerns\SdkModel;
 use XTwitterScraper\Core\Contracts\BaseModel;
 use XTwitterScraper\Events\EventDetail\MonitorType;
 use XTwitterScraper\EventType;
+use XTwitterScraper\PostEventType;
+use XTwitterScraper\WebhookEventType;
 
 /**
  * Full monitor event including payload data and optional X event ID.
@@ -24,13 +26,17 @@ use XTwitterScraper\EventType;
  *   monitorID: string,
  *   monitorType: MonitorType|value-of<MonitorType>,
  *   occurredAt: \DateTimeInterface,
- *   type: EventType|value-of<EventType>,
+ *   type: EventType|PostEventType|value-of<EventType>|value-of<PostEventType>,
  *   keywordMonitorID?: string|null,
  *   query?: string|null,
  *   username?: string|null,
  *   xEventID?: string|null,
  *   xUserID?: string|null,
  *   monitorName?: string|null,
+ *   postID?: string|null,
+ *   postUrl?: string|null,
+ *   authorID?: string|null,
+ *   authorUsername?: string|null,
  * }
  */
 final class EventDetail implements BaseModel
@@ -67,11 +73,11 @@ final class EventDetail implements BaseModel
     public \DateTimeInterface $occurredAt;
 
     /**
-     * Type of monitor event fired when account activity occurs.
+     * Event from an account, keyword or post monitor.
      *
-     * @var value-of<EventType> $type
+     * @var value-of<EventType>|value-of<PostEventType> $type
      */
-    #[Required(enum: EventType::class)]
+    #[Required(union: WebhookEventType::class)]
     public string $type;
 
     /**
@@ -106,6 +112,18 @@ final class EventDetail implements BaseModel
      */
     #[Optional]
     public ?string $monitorName;
+
+    #[Optional('postId')]
+    public ?string $postID;
+
+    #[Optional]
+    public ?string $postUrl;
+
+    #[Optional('authorId')]
+    public ?string $authorID;
+
+    #[Optional]
+    public ?string $authorUsername;
 
     /**
      * `new EventDetail()` is missing required properties by the API.
@@ -146,7 +164,7 @@ final class EventDetail implements BaseModel
      *
      * @param array<string,mixed> $data
      * @param MonitorType|value-of<MonitorType> $monitorType
-     * @param EventType|value-of<EventType> $type
+     * @param EventType|PostEventType|value-of<EventType>|value-of<PostEventType> $type
      */
     public static function with(
         string $id,
@@ -154,13 +172,17 @@ final class EventDetail implements BaseModel
         string $monitorID,
         MonitorType|string $monitorType,
         \DateTimeInterface $occurredAt,
-        EventType|string $type,
+        EventType|PostEventType|string $type,
         ?string $keywordMonitorID = null,
         ?string $query = null,
         ?string $username = null,
         ?string $xEventID = null,
         ?string $xUserID = null,
-        ?string $monitorName = null
+        ?string $monitorName = null,
+        ?string $postID = null,
+        ?string $postUrl = null,
+        ?string $authorID = null,
+        ?string $authorUsername = null,
     ): self {
         $self = new self;
 
@@ -179,6 +201,11 @@ final class EventDetail implements BaseModel
         null !== $xUserID && $self['xUserID'] = $xUserID;
 
         null !== $monitorName && $self['monitorName'] = $monitorName;
+
+        null !== $postID && $self['postID'] = $postID;
+        null !== $postUrl && $self['postUrl'] = $postUrl;
+        null !== $authorID && $self['authorID'] = $authorID;
+        null !== $authorUsername && $self['authorUsername'] = $authorUsername;
 
         return $self;
     }
@@ -237,11 +264,11 @@ final class EventDetail implements BaseModel
     }
 
     /**
-     * Type of monitor event fired when account activity occurs.
+     * Event from an account, keyword or post monitor.
      *
-     * @param EventType|value-of<EventType> $type
+     * @param EventType|PostEventType|value-of<EventType>|value-of<PostEventType> $type
      */
-    public function withType(EventType|string $type): self
+    public function withType(EventType|PostEventType|string $type): self
     {
         $self = clone $this;
         $self['type'] = $type;
@@ -308,6 +335,38 @@ final class EventDetail implements BaseModel
     {
         $self = clone $this;
         $self['monitorName'] = $monitorName;
+
+        return $self;
+    }
+
+    public function withPostID(?string $postID): self
+    {
+        $self = clone $this;
+        $self['postID'] = $postID;
+
+        return $self;
+    }
+
+    public function withPostUrl(?string $postUrl): self
+    {
+        $self = clone $this;
+        $self['postUrl'] = $postUrl;
+
+        return $self;
+    }
+
+    public function withAuthorID(?string $authorID): self
+    {
+        $self = clone $this;
+        $self['authorID'] = $authorID;
+
+        return $self;
+    }
+
+    public function withAuthorUsername(?string $authorUsername): self
+    {
+        $self = clone $this;
+        $self['authorUsername'] = $authorUsername;
 
         return $self;
     }

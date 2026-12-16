@@ -13,6 +13,7 @@ use XTwitterScraper\Core\Concerns\SdkModel;
 use XTwitterScraper\Core\Concerns\SdkParams;
 use XTwitterScraper\Core\Contracts\BaseModel;
 use XTwitterScraper\EventType;
+use XTwitterScraper\KeywordEventType;
 
 /**
  * Update keyword monitor.
@@ -20,7 +21,7 @@ use XTwitterScraper\EventType;
  * @see XTwitterScraper\Services\Monitors\KeywordsService::update()
  *
  * @phpstan-type KeywordUpdateParamsShape = array{
- *   eventTypes?: list<EventType|value-of<EventType>>|null, isActive?: bool|null,
+ *   eventTypes?: list<KeywordEventType|EventType|value-of<KeywordEventType>>|null, isActive?: bool|null,
  *   name?: string|null,
  * }
  */
@@ -31,11 +32,11 @@ final class KeywordUpdateParams implements BaseModel
     use SdkParams;
 
     /**
-     * Array of event types to subscribe to.
+     * Post events supported by keyword monitors.
      *
-     * @var list<value-of<EventType>>|null $eventTypes
+     * @var list<value-of<KeywordEventType>>|null $eventTypes
      */
-    #[Optional(list: EventType::class)]
+    #[Optional(list: KeywordEventType::class)]
     public ?array $eventTypes;
 
     #[Optional]
@@ -57,7 +58,7 @@ final class KeywordUpdateParams implements BaseModel
      *
      * You must use named parameters to construct any parameters with a default value.
      *
-     * @param list<EventType|value-of<EventType>>|null $eventTypes
+     * @param list<KeywordEventType|EventType|value-of<KeywordEventType>>|null $eventTypes
      */
     public static function with(
         ?array $eventTypes = null,
@@ -75,9 +76,9 @@ final class KeywordUpdateParams implements BaseModel
     }
 
     /**
-     * Array of event types to subscribe to.
+     * Post events supported by keyword monitors.
      *
-     * @param list<EventType|value-of<EventType>> $eventTypes
+     * @param list<KeywordEventType|EventType|value-of<KeywordEventType>> $eventTypes
      */
     public function withEventTypes(array $eventTypes): self
     {

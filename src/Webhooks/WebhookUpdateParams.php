@@ -13,6 +13,8 @@ use XTwitterScraper\Core\Concerns\SdkModel;
 use XTwitterScraper\Core\Concerns\SdkParams;
 use XTwitterScraper\Core\Contracts\BaseModel;
 use XTwitterScraper\EventType;
+use XTwitterScraper\PostEventType;
+use XTwitterScraper\WebhookEventType;
 
 /**
  * Update webhook.
@@ -20,7 +22,7 @@ use XTwitterScraper\EventType;
  * @see XTwitterScraper\Services\WebhooksService::update()
  *
  * @phpstan-type WebhookUpdateParamsShape = array{
- *   eventTypes?: list<EventType|value-of<EventType>>|null,
+ *   eventTypes?: list<EventType|PostEventType|value-of<EventType>|value-of<PostEventType>>|null,
  *   isActive?: bool|null,
  *   url?: string|null,
  * }
@@ -34,9 +36,9 @@ final class WebhookUpdateParams implements BaseModel
     /**
      * Array of event types to subscribe to.
      *
-     * @var list<value-of<EventType>>|null $eventTypes
+     * @var list<value-of<EventType>|value-of<PostEventType>>|null $eventTypes
      */
-    #[Optional(list: EventType::class)]
+    #[Optional(list: WebhookEventType::class)]
     public ?array $eventTypes;
 
     #[Optional]
@@ -55,7 +57,7 @@ final class WebhookUpdateParams implements BaseModel
      *
      * You must use named parameters to construct any parameters with a default value.
      *
-     * @param list<EventType|value-of<EventType>>|null $eventTypes
+     * @param list<EventType|PostEventType|value-of<EventType>|value-of<PostEventType>>|null $eventTypes
      */
     public static function with(
         ?array $eventTypes = null,
@@ -74,7 +76,7 @@ final class WebhookUpdateParams implements BaseModel
     /**
      * Array of event types to subscribe to.
      *
-     * @param list<EventType|value-of<EventType>> $eventTypes
+     * @param list<EventType|PostEventType|value-of<EventType>|value-of<PostEventType>> $eventTypes
      */
     public function withEventTypes(array $eventTypes): self
     {

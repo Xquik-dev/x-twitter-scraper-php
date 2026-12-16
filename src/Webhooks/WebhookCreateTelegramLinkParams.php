@@ -14,6 +14,8 @@ use XTwitterScraper\Core\Concerns\SdkModel;
 use XTwitterScraper\Core\Concerns\SdkParams;
 use XTwitterScraper\Core\Contracts\BaseModel;
 use XTwitterScraper\EventType;
+use XTwitterScraper\PostEventType;
+use XTwitterScraper\WebhookEventType;
 
 /**
  * Returns a t.me link to @XquikBot that connects a Telegram chat to the account's monitor events. Opening it & pressing Start connects the chat, which then gets each alert as a message. Alerts that wait together come as 1 digest. A busy chat gets 5 quick messages, then 1 every 30 s. Only 1 message a minute rings. The link works once, within 15 minutes. The chat appears in the webhook list with the URL `telegram:<chat ID>`, with deliveries, retries & resume as any webhook. In the chat, /stop pauses its alerts. It costs no credits.
@@ -21,7 +23,7 @@ use XTwitterScraper\EventType;
  * @see XTwitterScraper\Services\WebhooksService::createTelegramLink()
  *
  * @phpstan-type WebhookCreateTelegramLinkParamsShape = array{
- *   eventTypes?: list<EventType|value-of<EventType>>|null,
+ *   eventTypes?: list<EventType|PostEventType|value-of<EventType>|value-of<PostEventType>>|null,
  * }
  */
 final class WebhookCreateTelegramLinkParams implements BaseModel
@@ -33,9 +35,9 @@ final class WebhookCreateTelegramLinkParams implements BaseModel
     /**
      * Array of event types to subscribe to.
      *
-     * @var list<value-of<EventType>>|null $eventTypes
+     * @var list<value-of<EventType>|value-of<PostEventType>>|null $eventTypes
      */
-    #[Optional(list: EventType::class)]
+    #[Optional(list: WebhookEventType::class)]
     public ?array $eventTypes;
 
     public function __construct()
@@ -48,7 +50,7 @@ final class WebhookCreateTelegramLinkParams implements BaseModel
      *
      * You must use named parameters to construct any parameters with a default value.
      *
-     * @param list<EventType|value-of<EventType>>|null $eventTypes
+     * @param list<EventType|PostEventType|value-of<EventType>|value-of<PostEventType>>|null $eventTypes
      */
     public static function with(?array $eventTypes = null): self
     {
@@ -62,7 +64,7 @@ final class WebhookCreateTelegramLinkParams implements BaseModel
     /**
      * Array of event types to subscribe to.
      *
-     * @param list<EventType|value-of<EventType>>|null $eventTypes
+     * @param list<EventType|PostEventType|value-of<EventType>|value-of<PostEventType>>|null $eventTypes
      */
     public function withEventTypes(?array $eventTypes): self
     {

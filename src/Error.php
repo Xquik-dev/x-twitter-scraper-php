@@ -14,10 +14,14 @@ use XTwitterScraper\Core\Concerns\SdkModel;
 use XTwitterScraper\Core\Contracts\BaseModel;
 use XTwitterScraper\Error\Error\LegacyErrorCode;
 use XTwitterScraper\Error\Error\StructuredError;
+use XTwitterScraper\Error\FieldError;
+use XTwitterScraper\PaginatedTweets\Skipped;
 
 /**
  * Error response. Default v1 returns a legacy string error code. Send `xquik-api-contract: 2026-04-29` to receive the structured best-practice error object.
  *
+ * @phpstan-import-type FieldErrorShape from FieldError
+ * @phpstan-import-type SkippedShape from Skipped
  * @phpstan-import-type ErrorVariants from \XTwitterScraper\Error\Error
  * @phpstan-import-type ErrorShape from \XTwitterScraper\Error\Error as ErrorShape1
  *
@@ -28,6 +32,13 @@ use XTwitterScraper\Error\Error\StructuredError;
  *   retryAfter?: int|null,
  *   retryAfterMs?: int|null,
  *   nextStep?: string|null,
+ *   parameter?: string|null,
+ *   requiredPermission?: string|null,
+ *   requiredScope?: string|null,
+ *   required?: list<string>|null,
+ *   allowedFields?: list<string>|null,
+ *   fieldErrors?: list<FieldError|FieldErrorShape>|null,
+ *   skipped?: list<Skipped|SkippedShape>|null,
  * }
  */
 final class Error implements BaseModel
@@ -46,7 +57,7 @@ final class Error implements BaseModel
     public ?string $message;
 
     /**
-     * Machine-readable reason for a login cooldown.
+     * Machine-readable reason for the failure.
      */
     #[Optional]
     public ?string $reason;
@@ -68,6 +79,31 @@ final class Error implements BaseModel
      */
     #[Optional('next_step')]
     public ?string $nextStep;
+
+    #[Optional]
+    public ?string $parameter;
+
+    #[Optional]
+    public ?string $requiredPermission;
+
+    #[Optional]
+    public ?string $requiredScope;
+
+    /** @var list<string>|null $required */
+    #[Optional(list: 'string')]
+    public ?array $required;
+
+    /** @var list<string>|null $allowedFields */
+    #[Optional(list: 'string')]
+    public ?array $allowedFields;
+
+    /** @var list<FieldError>|null $fieldErrors */
+    #[Optional(list: FieldError::class)]
+    public ?array $fieldErrors;
+
+    /** @var list<Skipped>|null $skipped */
+    #[Optional(list: Skipped::class)]
+    public ?array $skipped;
 
     /**
      * `new Error()` is missing required properties by the API.
@@ -94,6 +130,10 @@ final class Error implements BaseModel
      * You must use named parameters to construct any parameters with a default value.
      *
      * @param ErrorShape1 $error
+     * @param list<string>|null $required
+     * @param list<string>|null $allowedFields
+     * @param list<FieldError|FieldErrorShape>|null $fieldErrors
+     * @param list<Skipped|SkippedShape>|null $skipped
      */
     public static function with(
         LegacyErrorCode|StructuredError|array|string $error,
@@ -101,7 +141,14 @@ final class Error implements BaseModel
         ?string $reason = null,
         ?int $retryAfter = null,
         ?int $retryAfterMs = null,
-        ?string $nextStep = null
+        ?string $nextStep = null,
+        ?string $parameter = null,
+        ?string $requiredPermission = null,
+        ?string $requiredScope = null,
+        ?array $required = null,
+        ?array $allowedFields = null,
+        ?array $fieldErrors = null,
+        ?array $skipped = null,
     ): self {
         $self = new self;
 
@@ -113,6 +160,14 @@ final class Error implements BaseModel
         null !== $retryAfterMs && $self['retryAfterMs'] = $retryAfterMs;
 
         null !== $nextStep && $self['nextStep'] = $nextStep;
+
+        null !== $parameter && $self['parameter'] = $parameter;
+        null !== $requiredPermission && $self['requiredPermission'] = $requiredPermission;
+        null !== $requiredScope && $self['requiredScope'] = $requiredScope;
+        null !== $required && $self['required'] = $required;
+        null !== $allowedFields && $self['allowedFields'] = $allowedFields;
+        null !== $fieldErrors && $self['fieldErrors'] = $fieldErrors;
+        null !== $skipped && $self['skipped'] = $skipped;
 
         return $self;
     }
@@ -141,7 +196,7 @@ final class Error implements BaseModel
     }
 
     /**
-     * Machine-readable reason for a login cooldown.
+     * Machine-readable reason for the failure.
      */
     public function withReason(string $reason): self
     {
@@ -180,6 +235,66 @@ final class Error implements BaseModel
     {
         $self = clone $this;
         $self['nextStep'] = $nextStep;
+
+        return $self;
+    }
+
+    public function withParameter(?string $parameter): self
+    {
+        $self = clone $this;
+        $self['parameter'] = $parameter;
+
+        return $self;
+    }
+
+    public function withRequiredPermission(?string $requiredPermission): self
+    {
+        $self = clone $this;
+        $self['requiredPermission'] = $requiredPermission;
+
+        return $self;
+    }
+
+    public function withRequiredScope(?string $requiredScope): self
+    {
+        $self = clone $this;
+        $self['requiredScope'] = $requiredScope;
+
+        return $self;
+    }
+
+    /** @param list<string>|null $required */
+    public function withRequired(?array $required): self
+    {
+        $self = clone $this;
+        $self['required'] = $required;
+
+        return $self;
+    }
+
+    /** @param list<string>|null $allowedFields */
+    public function withAllowedFields(?array $allowedFields): self
+    {
+        $self = clone $this;
+        $self['allowedFields'] = $allowedFields;
+
+        return $self;
+    }
+
+    /** @param list<FieldError|FieldErrorShape>|null $fieldErrors */
+    public function withFieldErrors(?array $fieldErrors): self
+    {
+        $self = clone $this;
+        $self['fieldErrors'] = $fieldErrors;
+
+        return $self;
+    }
+
+    /** @param list<Skipped|SkippedShape>|null $skipped */
+    public function withSkipped(?array $skipped): self
+    {
+        $self = clone $this;
+        $self['skipped'] = $skipped;
 
         return $self;
     }

@@ -237,4 +237,132 @@ enum LegacyErrorCode: string
     case X_WRITE_AMBIGUOUS = 'x_write_ambiguous';
 
     case X_WRITE_FAILED = 'x_write_failed';
+
+    case X_ACCOUNT_CONNECT_PERMISSION_REQUIRED = 'x_account_connect_permission_required';
+
+    case X_ACCOUNT_MISMATCH = 'x_account_mismatch';
+
+    case API_KEY_EXPIRED = 'api_key_expired';
+
+    case API_KEY_PAUSED = 'api_key_paused';
+
+    case API_KEY_BUDGET_REACHED = 'api_key_budget_reached';
+
+    case API_KEY_REVOKED = 'api_key_revoked';
+
+    case IP_NOT_ALLOWED = 'ip_not_allowed';
+
+    case CLOSED = 'closed';
+
+    case INVALID_MEDIA_URL = 'invalid_media_url';
+
+    case INVALID_MESSAGE_ID = 'invalid_message_id';
+
+    case INSUFFICIENT_SCOPE = 'insufficient_scope';
+
+    case JOB_NOT_FOUND = 'job_not_found';
+
+    case MEDIA_NOT_UPLOADED = 'media_not_uploaded';
+
+    case MEDIA_TOO_LARGE = 'media_too_large';
+
+    case MEDIA_UNAVAILABLE = 'media_unavailable';
+
+    case X_USERNAME_TAKEN = 'x_username_taken';
+
+    case EXTRACTION_TERMINAL = 'extraction_terminal';
+
+    case POST_UNAVAILABLE = 'post_unavailable';
+
+    case PRICE_CHANGED = 'price_changed';
+
+    case SESSION_REQUIRED = 'session_required';
+
+    case BOOKMARK_FOLDERS_UNAVAILABLE = 'bookmark_folders_unavailable';
+
+    case BROADCAST_NOT_FOUND = 'broadcast_not_found';
+
+    case CONTRIBUTOR_NOT_FOUND = 'contributor_not_found';
+
+    case CURSOR_ACCOUNT_UNAVAILABLE = 'cursor_account_unavailable';
+
+    case DRAW_TOO_LARGE = 'draw_too_large';
+
+    case EXPIRED = 'expired';
+
+    case IDEMPOTENCY_IN_PROGRESS = 'idempotency_in_progress';
+
+    case INVALID_BROADCAST_ID = 'invalid_broadcast_id';
+
+    case INVALID_COMMUNITY_TOPIC = 'invalid_community_topic';
+
+    case INVALID_CONTRIBUTOR_ALIAS = 'invalid_contributor_alias';
+
+    case INVALID_CURSOR = 'invalid_cursor';
+
+    case INVALID_JOB_FILTER = 'invalid_job_filter';
+
+    case INVALID_JOB_ID = 'invalid_job_id';
+
+    case INVALID_NEWS_ID = 'invalid_news_id';
+
+    case INVALID_SPACE_ID = 'invalid_space_id';
+
+    case LIKES_UNAVAILABLE = 'likes_unavailable';
+
+    case LIST_NOT_FOUND = 'list_not_found';
+
+    case MISSING_URL = 'missing_url';
+
+    case NEWS_NOT_FOUND = 'news_not_found';
+
+    case PAGINATION_STALLED = 'pagination_stalled';
+
+    case REPLAY_UNAVAILABLE = 'replay_unavailable';
+
+    case RETWEETERS_INCOMPLETE = 'retweeters_incomplete';
+
+    case SEARCH_UNAVAILABLE = 'search_unavailable';
+
+    case SPACE_CANCELED = 'space_canceled';
+
+    case SPACE_NOT_ENDED = 'space_not_ended';
+
+    case TELEGRAM_UNAVAILABLE = 'telegram_unavailable';
+
+    case TOO_MANY_STREAMS = 'too_many_streams';
+
+    case TOPUP_IN_PROGRESS = 'topup_in_progress';
+
+    case UNSUPPORTED_CURSOR_PARAMETER = 'unsupported_cursor_parameter';
+
+    case UNSUPPORTED_MEDIA_COMBINATION = 'unsupported_media_combination';
+
+    case X_AUTOMATION_REFUSED = 'x_automation_refused';
+
+    case X_COMMUNITY_CREATION_CLOSED = 'x_community_creation_closed';
+
+    case X_COMMUNITY_NOT_JOINED = 'x_community_not_joined';
+
+    case X_COMMUNITY_NOT_SELECTABLE = 'x_community_not_selectable';
+
+    case X_COMMUNITY_POST_PUBLIC = 'x_community_post_public';
+
+    case X_COMMUNITY_POST_REMOVED = 'x_community_post_removed';
+
+    case X_DM_NOT_DELETED = 'x_dm_not_deleted';
+
+    case X_DM_NOT_SENT = 'x_dm_not_sent';
+
+    case X_IMAGE_INVALID = 'x_image_invalid';
+
+    case X_MEDIA_REJECTED = 'x_media_rejected';
+
+    case X_POST_NOT_SENT = 'x_post_not_sent';
+
+    case X_REPLY_NOT_ALLOWED = 'x_reply_not_allowed';
+
+    case X_REPLY_TARGET_UNAVAILABLE = 'x_reply_target_unavailable';
+
+    case X_VIDEO_TOO_LARGE = 'x_video_too_large';
 }
