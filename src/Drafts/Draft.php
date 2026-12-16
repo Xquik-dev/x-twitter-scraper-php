@@ -106,6 +106,9 @@ final class Draft implements BaseModel
     {
         $self = clone $this;
         $self['createdAt'] = $createdAt;
+        if (!isset($self['updatedAt'])) {
+            $self['updatedAt'] = $createdAt;
+        }
 
         return $self;
     }

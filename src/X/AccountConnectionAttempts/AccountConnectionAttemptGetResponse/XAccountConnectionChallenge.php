@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace XTwitterScraper\X\AccountConnectionAttempts\AccountConnectionAttemptGetResponse;
 
-use XTwitterScraper\Core\Attributes\Optional;
 use XTwitterScraper\Core\Attributes\Required;
 use XTwitterScraper\Core\Concerns\SdkModel;
 use XTwitterScraper\Core\Contracts\BaseModel;
@@ -19,7 +18,7 @@ use XTwitterScraper\Core\Contracts\BaseModel;
  *   object: 'x_account_connection_challenge',
  *   status: 'requires_email_code',
  *   username: string,
- *   challengeID?: string|null,
+ *   challengeID?: string,
  * }
  */
 final class XAccountConnectionChallenge implements BaseModel
@@ -47,8 +46,8 @@ final class XAccountConnectionChallenge implements BaseModel
     #[Required]
     public string $username;
 
-    #[Optional('challengeId')]
-    public ?string $challengeID;
+    #[Required('challengeId')]
+    public string $challengeID;
 
     /**
      * `new XAccountConnectionChallenge()` is missing required properties by the API.
@@ -103,6 +102,7 @@ final class XAccountConnectionChallenge implements BaseModel
     {
         $self = clone $this;
         $self['id'] = $id;
+        $self['challengeID'] = $id;
 
         return $self;
     }
@@ -153,11 +153,8 @@ final class XAccountConnectionChallenge implements BaseModel
         return $self;
     }
 
-    public function withChallengeID(?string $challengeID): self
+    public function withChallengeID(string $challengeID): self
     {
-        $self = clone $this;
-        $self['challengeID'] = $challengeID;
-
-        return $self;
+        return $this->withID($challengeID);
     }
 }

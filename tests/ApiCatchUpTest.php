@@ -14,6 +14,7 @@ use Psr\Http\Message\RequestInterface;
 use XTwitterScraper\ActivityLogRow;
 use XTwitterScraper\Client;
 use XTwitterScraper\Core\Conversion;
+use XTwitterScraper\Drafts\Draft;
 use XTwitterScraper\Error;
 use XTwitterScraper\Error\Error\StructuredError;
 use XTwitterScraper\Error\Error\StructuredError\Code;
@@ -436,6 +437,21 @@ final class ApiCatchUpTest extends TestCase
         $this->respond('application/json', '{"drafts":[{"id":"42","text":"Revised","createdAt":"2025-01-15T12:00:00Z","updatedAt":"2025-01-16T09:30:00Z"}],"hasMore":false}');
         $draft = $this->client->drafts->list()->drafts[0];
         $this->assertSame('2025-01-16T09:30:00+00:00', $draft->updatedAt->format(DATE_ATOM));
+    }
+
+    #[Test]
+    public function testOlderBuildersStillSupplyTheNewResponseFields(): void
+    {
+        $created = new \DateTimeImmutable('2026-01-15T12:00:00Z');
+        $draft = (new Draft)->withID('42')->withText('Hello')->withCreatedAt($created);
+        $this->assertEquals($created, $draft->updatedAt);
+        $edited = new \DateTimeImmutable('2026-01-16T12:00:00Z');
+        $this->assertEquals($edited, $draft->withUpdatedAt($edited)->withCreatedAt($created)->updatedAt);
+
+        $challenge = XAccountConnectionChallenge::with('xch_1', $created, 'Enter the code', 'sample');
+        $this->assertSame('xch_1', $challenge->challengeID);
+        $this->assertSame('xch_2', $challenge->withID('xch_2')->challengeID);
+        $this->assertSame('xch_3', (new AttemptChallenge)->withChallengeID('xch_3')->id);
     }
 
     #[Test]
