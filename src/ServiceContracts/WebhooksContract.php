@@ -132,7 +132,7 @@ interface WebhooksContract
     /**
      * @api
      *
-     * @param list<EventType|PostEventType|value-of<EventType>|value-of<PostEventType>>|null $eventTypes array of event types to subscribe to
+     * @param list<EventType|value-of<EventType>>|null $eventTypes array of event types to subscribe to
      * @param RequestOpts|null $requestOptions
      *
      * @throws APIException
