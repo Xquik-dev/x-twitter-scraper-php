@@ -61,7 +61,7 @@
     "preferred-install": "dist",
     "sort-packages": true
   },
-  "description": "X API & Twitter API SDK for PHP. Scrape Twitter search, profiles & followers as a Twitter scraper & tweet scraper. Not affiliated with X Corp.",
+  "description": "X (Twitter) API PHP SDK & Twitter scraper. Scrape tweets, read profiles, export followers & manage Twitter webhooks. Not affiliated with X Corp.",
   "homepage": "https://docs.xquik.com/sdks/php",
   "keywords": [
     "x-api",
