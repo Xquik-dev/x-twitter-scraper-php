@@ -1,16 +1,15 @@
-# X API & Twitter API PHP SDK & Twitter Scraper by Xquik
+# Twitter API PHP SDK, X API & Twitter Scraper by Xquik
 
 [![Framer builds a tweet ticker with Xquik](https://img.youtube.com/vi/4UOSpoOoC3Y/maxresdefault.jpg)](https://youtu.be/4UOSpoOoC3Y?t=367)
 
 [Watch Framer build a tweet ticker with Xquik from 6:07](https://youtu.be/4UOSpoOoC3Y?t=367).
-This Twitter API PHP SDK calls the Xquik X API & Twitter API.
+This Twitter API PHP SDK calls the Xquik REST API.
 
-Use this PHP Twitter API client, Twitter scraper & tweet scraper to scrape tweets.
-Scrape Twitter profiles, export Twitter followers & manage Twitter webhooks with typed PHP objects.
+Use this PHP Twitter API client as a Twitter scraper & tweet scraper.
+Run Twitter search, scrape tweets, export Twitter followers & manage Twitter webhooks.
 Public reads need no X (Twitter) developer account.
 
-Xquik is the world's fastest and cheapest X (Twitter) scraper service.
-It returns the most complete X (Twitter) data as a cheap Twitter API.
+Xquik is the world's fastest and cheapest X (Twitter) scraper service with the most complete X (Twitter) data.
 Most other Apify Actors charge before filtering or deduplication.
 Xquik charges only for delivered, unique, filter-matching results and never pads rows.
 Xquik is independent and not affiliated with X Corp.
@@ -229,9 +228,9 @@ PHPDoc-only type improvements are non-breaking changes.
 
 ## Questions
 
-### Do I need an X API developer account?
+### Do I need an X (Twitter) developer account?
 
-No. Public reads need only an Xquik X API key.
+No. Public reads need only an Xquik API key.
 Private reads & account actions need a connected X (Twitter) account.
 
 ### Is this an X API alternative & Twitter API alternative?
