@@ -1,16 +1,16 @@
-# X (Twitter) API PHP SDK & Scraper by Xquik
+# X API & Twitter API PHP SDK & Twitter Scraper by Xquik
 
 [![Framer builds a tweet ticker with Xquik](https://img.youtube.com/vi/4UOSpoOoC3Y/maxresdefault.jpg)](https://youtu.be/4UOSpoOoC3Y?t=367)
 
 [Watch Framer build a tweet ticker with Xquik from 6:07](https://youtu.be/4UOSpoOoC3Y?t=367).
-This PHP SDK calls the Xquik X (Twitter) API.
+This Twitter API PHP SDK calls the Xquik X API & Twitter API.
 
-Use this PHP Twitter API SDK & X (Twitter) scraper to scrape tweets.
-Calls take named arguments and return typed PHP value objects.
+Use this PHP Twitter API client, Twitter scraper & tweet scraper to scrape tweets.
+Scrape Twitter profiles, export Twitter followers & manage Twitter webhooks with typed PHP objects.
 Public reads need no X (Twitter) developer account.
 
 Xquik is the world's fastest and cheapest X (Twitter) scraper service.
-It returns the most complete X (Twitter) data.
+It returns the most complete X (Twitter) data as a cheap Twitter API.
 Most other Apify Actors charge before filtering or deduplication.
 Xquik charges only for delivered, unique, filter-matching results and never pads rows.
 Xquik is independent and not affiliated with X Corp.
@@ -21,7 +21,7 @@ The Xquik REST API read 45 tweets per second on 2026-10-15. That cost $0.15 per 
 
 <!-- trust:win:end -->
 
-## Install the X (Twitter) API PHP SDK
+## Install the PHP Twitter API SDK
 
 The SDK requires PHP 8.1.0 or later.
 
@@ -31,7 +31,7 @@ Install the [Packagist package `xquik/x-twitter-scraper`](https://packagist.org/
 composer require xquik/x-twitter-scraper:^0.15.0
 ```
 
-## Scrape tweets with the PHP Twitter API client
+## Scrape tweets with the Twitter API PHP client
 
 Create an X API key in the [Xquik dashboard](https://dashboard.xquik.com/en/api-keys) and export it.
 
@@ -73,7 +73,7 @@ Checked on 2026-12-07. See each number with its date & source on [xquik.com/en/b
 
 <!-- trust:end -->
 
-## Common X (Twitter) tasks
+## Scrape Twitter, export Twitter followers & monitor accounts
 
 | Task | REST route | Usage |
 | --- | --- | --- |
@@ -229,14 +229,15 @@ PHPDoc-only type improvements are non-breaking changes.
 
 ## Questions
 
-### Do I need an X (Twitter) developer account?
+### Do I need an X API developer account?
 
-No. Public reads need only an Xquik API key.
+No. Public reads need only an Xquik X API key.
 Private reads & account actions need a connected X (Twitter) account.
 
-### Is this the official X API?
+### Is this an X API alternative & Twitter API alternative?
 
-No. Xquik is an independent X (Twitter) API alternative. This SDK calls the Xquik REST API.
+Yes. Xquik is an independent X API alternative and cheap Twitter API.
+This PHP SDK calls the Xquik REST API with pay-per-use Twitter API pricing.
 
 ## More Xquik tools
 
