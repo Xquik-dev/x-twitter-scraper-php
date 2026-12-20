@@ -5,7 +5,7 @@
 [Watch Framer build a tweet ticker with Xquik from 6:07](https://youtu.be/4UOSpoOoC3Y?t=367).
 This Twitter API PHP SDK calls the Xquik REST API.
 
-Use this PHP Twitter API client as a Twitter scraper & tweet scraper.
+Search tweets with this PHP Twitter API client, a Twitter scraper & tweet scraper.
 Run Twitter search, scrape tweets, export Twitter followers & manage Twitter webhooks.
 Public reads need no X (Twitter) developer account.
 
