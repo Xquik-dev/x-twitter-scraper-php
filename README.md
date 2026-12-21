@@ -4,10 +4,12 @@
 
 [Watch Framer build a tweet ticker with Xquik from 6:07](https://youtu.be/4UOSpoOoC3Y?t=367).
 This Twitter API PHP SDK calls the Xquik X (Twitter) REST API.
+It is a typed PHP client for the Xquik X (Twitter) data API.
 
 Search tweets with this PHP Twitter API client, a Twitter scraper & tweet scraper.
 Run Twitter search, scrape tweets & export Twitter followers.
 Monitor X (Twitter) account updates & manage Twitter webhooks.
+Pay-as-you-go reads cost $0.00015 per result.
 Public reads need no X (Twitter) developer account or connected X account.
 
 Xquik is the world's fastest and cheapest X (Twitter) scraper service with the most complete X (Twitter) data.
@@ -33,6 +35,7 @@ composer require xquik/x-twitter-scraper:^0.15.0
 
 ## Scrape tweets with the Twitter API PHP client
 
+Sign up at [dashboard.xquik.com/en/signup](https://dashboard.xquik.com/en/signup).
 Create an Xquik X (Twitter) API key in the [Xquik dashboard](https://dashboard.xquik.com/en/api-keys).
 Export that Xquik X API key as `X_TWITTER_SCRAPER_API_KEY`.
 
@@ -56,7 +59,25 @@ $response = $client->x->tweets->search(q: 'from:elonmusk', limit: 10);
 var_dump($response);
 ```
 
-Next, read the [PHP SDK guide](https://docs.xquik.com/sdks/php) or the [REST API reference](https://docs.xquik.com/api-reference/overview).
+Next, read the [PHP SDK guide](https://docs.xquik.com/sdks/php), [REST API reference](https://docs.xquik.com/api-reference/overview) or [MCP guide](https://docs.xquik.com/mcp/overview).
+
+## Guest wallet & MPP accountless access
+
+Prepaid [Guest Wallets](https://docs.xquik.com/guides/guest-wallets) start at $10 with no signup.
+Eligible public reads cost $0.00015 per result through the Bearer flow.
+Pass the key through `bearerToken`, then check wallet status or top up.
+
+```php
+$guestClient = new Client(
+    bearerToken: getenv('X_TWITTER_SCRAPER_BEARER_TOKEN') ?: null,
+);
+
+$wallet = $guestClient->guestWallets->retrieveStatus();
+```
+
+Keep guest keys out of source code, URLs, and logs.
+For per-call HTTP 402 reads with Tempo USDC, follow the [MPP quickstart](https://docs.xquik.com/mpp/quickstart).
+Use this PHP REST SDK in application code, and add `https://xquik.com/mcp` to MCP clients per the [MCP guide](https://docs.xquik.com/mcp/overview).
 
 <!-- trust:start -->
 
@@ -266,7 +287,7 @@ Read the [X (Twitter) API rate limit guide](https://docs.xquik.com/guides/rate-l
 - [X (Twitter) scraper API & X (Twitter) MCP server](https://github.com/Xquik-dev/x-twitter-scraper) with REST, MCP & Skill setup.
 - X (Twitter) API SDKs for [TypeScript](https://github.com/Xquik-dev/x-twitter-scraper-typescript), [Python](https://github.com/Xquik-dev/x-twitter-scraper-python), [Go](https://github.com/Xquik-dev/x-twitter-scraper-go) & [Java](https://github.com/Xquik-dev/x-twitter-scraper-java).
 - X (Twitter) API SDKs for [Ruby](https://github.com/Xquik-dev/x-twitter-scraper-ruby), [Kotlin](https://github.com/Xquik-dev/x-twitter-scraper-kotlin) & [C#](https://github.com/Xquik-dev/x-twitter-scraper-csharp).
-- [Twitter CLI & X CLI](https://github.com/Xquik-dev/x-twitter-scraper-cli) for terminal workflows.
+- [Twitter CLI & X (Twitter) CLI](https://github.com/Xquik-dev/x-twitter-scraper-cli) for terminal workflows.
 - [Twitter advanced search operators](https://github.com/Xquik-dev/x-twitter-advanced-search) with tested examples.
 - X (Twitter) agent plugins for [OpenClaw](https://github.com/Xquik-dev/tweetclaw) & [Hermes Agent](https://github.com/Xquik-dev/hermes-tweet).
 - X (Twitter) integrations for [n8n](https://github.com/Xquik-dev/n8n-nodes-xquik), [Prefect](https://github.com/Xquik-dev/prefect-xquik), [Haystack](https://github.com/Xquik-dev/xquik-haystack) & [Paperclip](https://github.com/Xquik-dev/paperclip-plugin-xquik).
@@ -274,6 +295,7 @@ Read the [X (Twitter) API rate limit guide](https://docs.xquik.com/guides/rate-l
 - X (Twitter) MCP for [AI agents](https://github.com/Xquik-dev/xquik-mcp), [VS Code](https://github.com/Xquik-dev/xquik-vscode) & [Raycast](https://github.com/Xquik-dev/xquik-raycast).
 - [Xquik X API & Twitter scraper](https://xquik.com).
 - [X (Twitter) API documentation](https://docs.xquik.com/api-reference/overview) and its [source](https://github.com/Xquik-dev/xquik-docs).
+- [Xquik docs](https://docs.xquik.com), [Xquik llms.txt](https://xquik.com/llms.txt) & [docs llms.txt](https://docs.xquik.com/llms.txt) for AI agents.
 
 ## Project policies
 

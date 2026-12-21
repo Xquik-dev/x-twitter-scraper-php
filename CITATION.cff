@@ -1,10 +1,11 @@
 cff-version: 1.2.0
-message: Cite the Xquik Twitter API PHP SDK with this metadata.
-title: Xquik Twitter API PHP SDK & X (Twitter) Scraper
+message: Cite the Xquik X (Twitter) API PHP SDK with this metadata.
+title: Xquik X (Twitter) API PHP SDK & Twitter Scraper
 type: software
 abstract: >-
-  X API & Twitter API PHP SDK, Twitter scraper & tweet scraper by Xquik.
-  Run Twitter search, scrape tweets, export Twitter followers & manage Twitter webhooks.
+  X (Twitter) API PHP SDK, X (Twitter) data API client & Twitter scraper by
+  Xquik. Run Twitter search, scrape tweets, export Twitter followers & manage
+  Twitter webhooks.
 authors:
   - name: Xquik
     website: https://xquik.com
@@ -13,10 +14,12 @@ repository-code: https://github.com/Xquik-dev/x-twitter-scraper-php
 license: Apache-2.0
 keywords:
   - Xquik
+  - X API
+  - X (Twitter) data API
   - Twitter API PHP
   - Twitter PHP
   - scrape tweets
   - Twitter scraper
-  - X API
   - PHP SDK
+  - Twitter automation
   - webhooks
