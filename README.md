@@ -1,11 +1,12 @@
-# X (Twitter) API PHP SDK & Scraper by Xquik
+# Twitter API PHP SDK, X API & Twitter Scraper by Xquik
 
-[![Framer builds a tweet ticker with Xquik](https://img.youtube.com/vi/4UOSpoOoC3Y/maxresdefault.jpg)](https://youtu.be/4UOSpoOoC3Y?t=367)\
-[Watch Framer build a tweet ticker with Xquik, from 6:07](https://youtu.be/4UOSpoOoC3Y?t=367).
-This PHP SDK calls the Xquik API.
+[![Framer builds a tweet ticker with Xquik](https://img.youtube.com/vi/4UOSpoOoC3Y/maxresdefault.jpg)](https://youtu.be/4UOSpoOoC3Y?t=367)
 
-Add this X (Twitter) scraper PHP SDK by Xquik to search tweets & posts.
-Calls take named arguments and return typed value objects.
+[Watch Framer build a tweet ticker with Xquik from 6:07](https://youtu.be/4UOSpoOoC3Y?t=367).
+This Twitter API PHP SDK calls the Xquik REST API.
+
+Search tweets with this PHP Twitter API client, a Twitter scraper & tweet scraper.
+Run Twitter search, scrape tweets, export Twitter followers & manage Twitter webhooks.
 Public reads need no X (Twitter) developer account.
 
 Xquik is the world's fastest and cheapest X (Twitter) scraper service with the most complete X (Twitter) data.
@@ -19,7 +20,7 @@ The Xquik REST API read 45 tweets per second on 2026-10-15. That cost $0.15 per 
 
 <!-- trust:win:end -->
 
-## Install the X (Twitter) API PHP SDK
+## Install the PHP Twitter API SDK
 
 The SDK requires PHP 8.1.0 or later.
 
@@ -29,9 +30,9 @@ Install the [Packagist package `xquik/x-twitter-scraper`](https://packagist.org/
 composer require xquik/x-twitter-scraper:^0.15.0
 ```
 
-## Scrape tweets with the Twitter PHP client
+## Scrape tweets with the Twitter API PHP client
 
-Create an API key in the [Xquik dashboard](https://dashboard.xquik.com) and export it.
+Create an X API key in the [Xquik dashboard](https://dashboard.xquik.com/en/api-keys) and export it.
 
 ```sh
 export X_TWITTER_SCRAPER_API_KEY="your-api-key"
@@ -71,7 +72,7 @@ Checked on 2026-12-07. See each number with its date & source on [xquik.com/en/b
 
 <!-- trust:end -->
 
-## Common X (Twitter) tasks
+## Scrape Twitter, export Twitter followers & monitor accounts
 
 | Task | REST route | Usage |
 | --- | --- | --- |
@@ -130,7 +131,7 @@ foreach ($page->events as $event) {
 
 For keyword monitors, pass values such as `KeywordEventType::TWEET_NEW` and `KeywordEventType::TWEET_REPLY`. Webhooks accept both account and post events.
 
-### Handling errors
+### Handle errors
 
 Connection failures and non-2xx responses throw an `APIException` subclass.
 
@@ -172,7 +173,7 @@ The SDK throws 1 error type for each cause.
 
 ### Retries
 
-The client retries some failures twice with exponential backoff.
+The client retries failed requests twice with exponential backoff.
 It retries connection failures, timeouts and HTTP 408, 409, 429 & 5xx responses.
 Set `maxRetries` globally or per request.
 
@@ -232,9 +233,10 @@ PHPDoc-only type improvements are non-breaking changes.
 No. Public reads need only an Xquik API key.
 Private reads & account actions need a connected X (Twitter) account.
 
-### Is this the official X API?
+### Is this the official X API or a Twitter API alternative?
 
-No. Xquik runs its own REST API. This SDK calls that API, not the official X API.
+Xquik is an independent X API alternative and cheap Twitter API.
+This PHP SDK calls the Xquik REST API with pay-per-use Twitter API pricing.
 
 ## More Xquik tools
 
