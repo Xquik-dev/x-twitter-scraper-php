@@ -9,8 +9,9 @@ It is a typed PHP client for the Xquik X (Twitter) data API.
 Search tweets with this PHP Twitter API client, a Twitter scraper & tweet scraper.
 Run Twitter search, scrape tweets & export Twitter followers.
 Monitor X (Twitter) account updates & manage Twitter webhooks.
-Pay-as-you-go reads cost $0.00015 per result.
-Public reads need no X (Twitter) developer account or connected X account.
+Pay-as-you-go reads cost USD 0.00015 per result (1 credit).
+Public reads run on Xquik's own infrastructure and need no X (Twitter) developer account or connected X account.
+Connected X accounts serve only posting and write actions.
 
 Xquik is the world's fastest and cheapest X (Twitter) scraper service with the most complete X (Twitter) data.
 Most other Apify Actors charge before filtering or deduplication.
@@ -61,23 +62,78 @@ var_dump($response);
 
 Next, read the [PHP SDK guide](https://docs.xquik.com/sdks/php), [REST API reference](https://docs.xquik.com/api-reference/overview) or [MCP guide](https://docs.xquik.com/mcp/overview).
 
-## Guest wallet & MPP accountless access
+## Guest wallets, direct MPP & remote MCP
 
-Prepaid [Guest Wallets](https://docs.xquik.com/guides/guest-wallets) start at $10 with no signup.
-Eligible public reads cost $0.00015 per result through the Bearer flow.
-Pass the key through `bearerToken`, then check wallet status or top up.
+### Prepaid guest wallets
+
+Prepaid [Guest Wallets](https://docs.xquik.com/guides/guest-wallets) fund eligible public reads from USD 10 to USD 250 with no signup or Xquik account.
+A guest wallet covers tweet search (`GET /x/tweets/search`), user timelines (`GET /x/users/{id}/tweets`), profiles, replies, followers, communities, lists, trends, articles, and AI analysis at USD 0.00015 per credit on top-ups.
+Confirm the amount with the user before creating a checkout. A `401` or `402` response never starts a checkout.
+
+Generate a cryptographically random UUID v4 `Idempotency-Key` with `uuidgen` before calling `POST /api/v1/guest-wallets`.
+
+```sh
+idempotency_key="$(uuidgen | tr '[:upper:]' '[:lower:]')"
+export X_GUEST_WALLET_IDEMPOTENCY_KEY="$idempotency_key"
+```
+
+Create the one-use hosted checkout, store both the returned guest key and `Idempotency-Key` in a secret manager, and share only `checkoutURL` with the user.
+After the user completes checkout, poll `retrieveStatus()` until `usable` is `true`, then run paid reads.
 
 ```php
+<?php
+
+require __DIR__ . '/vendor/autoload.php';
+
+use XTwitterScraper\Client;
+
+$unauthenticated = new Client();
+$checkout = $unauthenticated->guestWallets->create(
+    amountMinor: 1000,
+    idempotencyKey: getenv('X_GUEST_WALLET_IDEMPOTENCY_KEY')
+        ?: throw new RuntimeException('Set X_GUEST_WALLET_IDEMPOTENCY_KEY first.'),
+);
+
+// Store $checkout->apiKey and X_GUEST_WALLET_IDEMPOTENCY_KEY as secrets.
+// Share only $checkout->checkoutURL with the user.
 $guestClient = new Client(
-    bearerToken: getenv('X_TWITTER_SCRAPER_BEARER_TOKEN') ?: null,
+    apiKey: getenv('X_TWITTER_SCRAPER_GUEST_KEY') ?: null,
 );
 
 $wallet = $guestClient->guestWallets->retrieveStatus();
+if ($wallet->usable) {
+    $tweets = $guestClient->x->tweets->search(q: 'from:NASA', limit: 10);
+}
 ```
 
-Keep guest keys out of source code, URLs, and logs.
-For per-call HTTP 402 reads with Tempo USDC, follow the [MPP quickstart](https://docs.xquik.com/mpp/quickstart).
-Use this PHP REST SDK in application code, and add `https://xquik.com/mcp` to MCP clients per the [MCP guide](https://docs.xquik.com/mcp/overview).
+Direct REST requests also accept the guest key as `Authorization: Bearer <guest-key>`.
+Keep guest keys and idempotency keys out of source code, URLs, and logs. No email recovery exists, and exact replay with the same `Idempotency-Key` is the only way to recover the initial key.
+
+### Direct MPP HTTP 402 reads
+
+Direct [Machine Payments Protocol (MPP)](https://docs.xquik.com/mpp/machine-payments-protocol) calls pay per request over HTTP 402 with Tempo USDC (`charge` intent) and need no account or API key.
+Follow the [MPP quickstart](https://docs.xquik.com/mpp/quickstart) to pay challenges with `mppx` or raw HTTP headers.
+
+Direct MPP HTTP 402 covers only the 21 fixed-price `GET` routes marked with `x-payment-info` in the [OpenAPI specification](https://xquik.com/openapi.json).
+It never covers tweet search (`GET /x/tweets/search`), user timelines (`GET /x/users/{id}/tweets`), replies, followers, writes, monitors, webhooks, or extractions.
+Use a prepaid guest wallet or an Xquik API key for search and timelines.
+
+| Group | Direct MPP `GET` routes (21 total) | Price per call |
+| --- | --- | --- |
+| Tweets (3) | `/x/tweets/{id}`, `/x/tweets/{id}/translation`, `/x/tweets/{id}/embed` | USD 0.00015 |
+| Articles (1) | `/x/articles/{tweetId}` | USD 0.00075 |
+| Users, follows, and trends (4) | `/x/users/{id}`, `/x/followers/check`, `/x/trends`, `/trends` | USD 0.00015 |
+| Communities, lists, broadcasts, and Spaces (6) | `/x/communities/{id}/info`, `/x/communities/{id}/analytics`, `/x/lists/{id}`, `/x/broadcasts/{id}`, `/x/spaces/{id}`, `/x/spaces/{id}/replay` | USD 0.00015 |
+| Sports games (7) | `/x/sports/{league}/games`, `/x/sports/{league}/games/{id}`, `/x/sports/{league}/games/{id}/audience`, `/x/sports/{league}/games/{id}/box-score`, `/x/sports/{league}/games/{id}/plays`, `/x/sports/{league}/games/{id}/roster`, `/x/sports/{league}/games/{id}/player-props` | USD 0.00015 |
+
+### Remote MCP for AI agents
+
+Use this PHP REST SDK in PHP applications, Laravel queues, Symfony workers, and CLI scripts.
+Connect AI agents to Xquik's remote Streamable HTTP MCP server at `https://xquik.com/mcp`.
+Claude uses `https://xquik.com/mcp?app=claude` and ChatGPT uses `https://xquik.com/mcp?app=chatgpt` with OAuth 2.1.
+Cursor, Windsurf, Claude Code, and Codex connect to `https://xquik.com/mcp` with OAuth 2.1 or an Xquik API key.
+Code Mode exposes 4 tools (`docs`, `search`, `execute`, and `whoami`) over the Xquik REST API, and `https://docs.xquik.com/mcp` provides read-only documentation search.
+Read the [MCP guide](https://docs.xquik.com/mcp/overview), [Xquik llms.txt](https://xquik.com/llms.txt), and [docs llms.txt](https://docs.xquik.com/llms.txt) for setup details.
 
 <!-- trust:start -->
 
@@ -103,11 +159,12 @@ Checked on 2026-12-21. See each number with its date & source on [xquik.com/en/b
 | Extract an X (Twitter) profile timeline | `GET /x/users/{id}/tweets` | Paginate bounded timeline results. |
 | Scrape Twitter followers | `GET /x/users/{id}/followers` | Use an extraction for complete datasets. |
 | Scrape X (Twitter) following accounts | `GET /x/users/{id}/following` | Use an extraction for complete datasets. |
-| Read a home timeline | `GET /x/timeline` | Connect an X account first. |
+| Read tweet replies or threads | `GET /x/tweets/{id}/replies`, `GET /x/tweets/{id}/thread` | Collect public conversations by post ID. |
 | Read lists or communities | `/x/lists/*`, `/x/communities/*` | Use the typed nested services. |
 | Export large X (Twitter) datasets | `POST /extractions` | Poll status, then download results. |
 | Monitor an account | `POST /monitors` | Deliver signed HMAC X (Twitter) webhook events. |
-| Post a tweet or reply | `POST /x/tweets` | Confirm the account and payload. |
+| Post a tweet or reply | `POST /x/tweets` | Confirm the connected X account and payload (30 credits). |
+| Send a direct message | `POST /x/dm/{userId}` | Requires a connected X account (10 credits). |
 
 ## Verify a release
 
@@ -253,33 +310,48 @@ PHPDoc-only type improvements are non-breaking changes.
 
 ### Do I need an X (Twitter) developer account?
 
-No. Public reads need only an Xquik API key and no connected X account.
-Writes and private reads need a connected X (Twitter) account.
-Private reads include bookmarks, notifications, home timeline & DM history.
+No. Public reads run on Xquik's own infrastructure and need only an Xquik API key or prepaid guest key.
+Connected X (Twitter) accounts serve only posting and write actions, such as publishing tweets, replies, likes, reposts, follows, and direct messages.
 Manage connected accounts in the [Xquik dashboard](https://dashboard.xquik.com/en/x-accounts).
 
 ### Is this the official X API or a Twitter API alternative?
 
-Xquik is an independent X API alternative and cheap Twitter API.
-This PHP SDK calls the Xquik REST API with pay-per-use Twitter API pricing.
+Xquik is an independent X API alternative and the cheapest Twitter API and scraper.
+This PHP SDK calls the Xquik REST API with pay-per-use Twitter API pricing and no free tier on xquik.com or marketplaces.
 
 ### How does X (Twitter) API pricing work?
 
-Xquik charges only for delivered, unique, filter-matching results.
-Monthly plans start from $20, with up to 20% volume discounts.
-X (Twitter) API pay-as-you-go top-ups start from a $10 minimum.
-Most reads cost 1 credit, or $0.00015 on top-ups.
-Articles cost 5 credits, and analyzed posts cost 2 credits.
-Active monitors cost 30 credits per active monitor-hour.
-X sign-in costs 10 credits.
-Compare X (Twitter) API cost in [X (Twitter) API pricing](https://docs.xquik.com/guides/billing) or [billing](https://dashboard.xquik.com/en/billing).
+Xquik is the cheapest X (Twitter) API and charges only for delivered, unique, filter-matching results.
+Empty filtered searches, failed reads, invalid input, estimates, and exports cost 0 credits.
+Xquik offers no free tier on xquik.com or marketplaces.
+
+| Plan | Price | Included credits | Rate per 1,000 results | Rollover |
+| --- | --- | --- | --- | --- |
+| Pay-as-you-go top-up | From USD 10 | 66,666 credits per USD 10 | USD 0.15 (USD 0.00015 per credit) | Credits never expire |
+| Starter | USD 20 per month | 140,000 credits | USD 0.143 (saves 4% versus PAYG) | Unused credits carry over |
+| Pro | USD 99 per month | 770,000 credits | USD 0.129 (saves 14% versus PAYG) | Unused credits carry over |
+| Business | USD 199 per month | 1,670,000 credits (1.67M) | USD 0.119 (saves 20% versus PAYG) | Unused credits carry over |
+
+Each operation uses the credit rates below.
+
+| Operation | Credits | PAYG rate |
+| --- | --- | --- |
+| Tweet, profile, follower, reply, and trend reads | 1 credit per delivered result | USD 0.00015 |
+| AI post analysis | 2 credits per analyzed post | USD 0.00030 |
+| X Article read | 5 credits per article | USD 0.00075 |
+| Direct messages and standard write actions (likes, reposts, bookmarks, follows, deletes) | 10 credits per completed write (plus 10 credits for a fresh X sign-in) | USD 0.0015 |
+| Posts and replies (`POST /x/tweets`) | 30 credits text-only, plus 2 credits per started media MB | USD 0.0045 |
+| Active account, keyword, or post monitor | 30 credits per active monitor-hour | USD 0.0045 per hour |
+| Empty, failed, or filtered-out searches, invalid input, estimates, and exports | 0 credits | Free |
+
+Compare X (Twitter) API cost in [X (Twitter) API pricing](https://docs.xquik.com/guides/billing) or manage plans in [billing](https://dashboard.xquik.com/en/billing).
 
 ### What are the X (Twitter) API rate limits?
 
 Xquik enforces 3 standard X (Twitter) API rate limit windows per user.
 Reads allow 500 requests per second.
 Xquik changes allow 6,000 requests per 60 seconds.
-Connected X (Twitter) actions allow 120 requests per 60 seconds.
+Connected X (Twitter) write actions allow 120 requests per 60 seconds.
 Read the [X (Twitter) API rate limit guide](https://docs.xquik.com/guides/rate-limits) for 429 recovery.
 
 ## More Xquik tools
