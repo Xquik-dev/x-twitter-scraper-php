@@ -20,7 +20,7 @@ Use public issues for non-sensitive design discussions.
 
 Use pull requests for reviewed repository changes.
 
-Preserve generated API contracts unless the public specification changes.
+Preserve public SDK contracts unless the public specification changes.
 
 Prefer consensus for user-visible and governance decisions.
 
@@ -38,17 +38,19 @@ Security-sensitive changes require an explicit security review.
 
 Reviewers follow the shared [review policy][review-policy].
 
-## Generated Code
+## Hand-maintained code
 
-Most SDK types come from the public OpenAPI contract.
+Maintainers write and review every file in this repository by hand.
 
-Fix generator defects at their source when possible.
+No code generator runs.
 
-Protect local runtime fixes with focused regression tests.
+`bin/check-local` compares every operation and field with the public OpenAPI specification.
+
+`RequestSignaturesTest` blocks breaking changes to public method signatures.
 
 ## Releases
 
-Release automation prepares version and changelog updates.
+Maintainers prepare version and changelog updates in reviewed pull requests.
 
 Maintainers verify tests, security gates, and release metadata.
 
@@ -58,7 +60,7 @@ Release tags must reference the reviewed default-branch commit.
 
 Composer source distributions must remain reproducible.
 
-## Maintainer Changes
+## Maintainer changes
 
 Sustained contributors may request maintainer consideration.
 

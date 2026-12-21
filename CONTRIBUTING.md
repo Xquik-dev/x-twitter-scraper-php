@@ -4,7 +4,7 @@ Read [GOVERNANCE.md](GOVERNANCE.md) before proposing major changes.
 
 Follow the shared [Xquik contribution policy][contribution-policy].
 
-## Set Up
+## Set up
 
 Install PHP 8.3 or newer with Xdebug, Composer 2.10.2 or newer, uv, Semgrep and ShellCheck.
 On macOS, run `brew install php composer uv semgrep shellcheck`, then install Xdebug with PECL.
@@ -17,7 +17,7 @@ Install the locked development dependencies.
 
 Never commit credentials or runtime environment files.
 
-## Change the SDK by Hand
+## Change the SDK by hand
 
 Maintainers write and review every file in this repository by hand.
 No code generator runs.
@@ -42,7 +42,7 @@ To rename something, add the new name beside the old one and keep the old one wo
 
 Each request sends `X-Xquik-SDK: php`, which Xquik reads to count SDK requests.
 
-## Verify Changes
+## Verify changes
 
 Run focused tests while editing.
 
@@ -135,7 +135,7 @@ Set `XQUIK_OPENAPI_SPEC` to a local copy of the spec to check against it. Pass `
 Use clear Conventional Commit subjects and sign commits with `git commit --signoff`.
 Follow the shared [review policy][review-policy].
 
-## Report Security Issues
+## Report security issues
 
 Never disclose suspected vulnerabilities in public issues.
 
