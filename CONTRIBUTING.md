@@ -143,7 +143,9 @@ Follow [SECURITY.md](SECURITY.md) for private reporting.
 
 ## Releases
 
-Maintainers release from their own machine, not from GitHub Actions.
+This repository keeps no GitHub Actions workflows.
+Packagist indexes `v*` tags directly from GitHub with no registry token or OIDC publishing job, so maintainers publish releases from a maintained local machine or authorized release runner with `./bin/release-local`.
+Follow the shared [release policy][release-policy] for organization-wide rules covering both local releases and SHA-pinned GitHub Actions release workflows used by other Xquik packages.
 
 The pull request that updates the version also runs `php scripts/record-request-signatures.php`, which records the new release in `tests/request-signatures.txt`.
 It refuses while the record already names the current version, and while a recorded call would bind differently.
@@ -165,6 +167,7 @@ Last, it waits until Packagist lists the version.
 Packagist needs no token, so the release reads no Keychain item.
 
 [contribution-policy]: https://github.com/Xquik-dev/.github/blob/main/CONTRIBUTING.md
+[release-policy]: https://github.com/Xquik-dev/.github/blob/main/RELEASES.md
 [review-policy]: https://github.com/Xquik-dev/.github/blob/main/REVIEWING.md
 
 Xquik is an independent third-party service. Not affiliated with X Corp. "Twitter" and "X" are trademarks of X Corp.
