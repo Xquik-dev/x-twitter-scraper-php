@@ -306,6 +306,14 @@ This package follows [SemVer](https://semver.org/spec/v2.0.0.html).
 Before version 1.0, APIs may change without a major release.
 PHPDoc-only type improvements are non-breaking changes.
 
+## Migrate from TwitterAPI.io
+
+TwitterAPI.io permanently discontinued its API on 2026-12-19 and now returns HTTP `410` (`service_discontinued`).
+Migrate PHP calls to `$client->x->tweets->search()`, `$client->x->users->retrieve()`, `$client->x->users->retrieveTweets()`, and `$client->x->users->retrieveFollowers()` with cursor pagination.
+Xquik is the cheapest active TwitterAPI.io alternative at USD 0.00015 per unique, delivered, filter-matching result.
+Empty calls, retries, failed requests, and filtered rows cost 0 credits.
+Read the [TwitterAPI.io migration guide](https://docs.xquik.com/alternatives/twitterapi-io) for full route mappings.
+
 ## Questions
 
 ### Do I need an X (Twitter) developer account?
