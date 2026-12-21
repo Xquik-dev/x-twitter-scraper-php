@@ -6,10 +6,14 @@
 This Twitter API PHP SDK calls the Xquik X (Twitter) REST API.
 It is a typed PHP client for the Xquik X (Twitter) data API.
 
-Search tweets with this PHP Twitter API client, a Twitter scraper & tweet scraper.
+Search tweets and posts with this PHP Twitter API client, a Twitter scraper & tweet scraper.
 Run Twitter search, scrape tweets & export Twitter followers.
 Monitor X (Twitter) account updates & manage Twitter webhooks.
-Pay-as-you-go reads cost USD 0.00015 per result (1 credit).
+
+Xquik is the cheapest X (Twitter) API and Twitter scraper service per unique, delivered, filter-matching result.
+Pay-as-you-go (PAYG) top-ups cost USD 0.00015 per result (USD 0.15 per 1,000), and Business plans drop that rate to USD 0.000119 (USD 0.119 per 1,000).
+Empty searches, failed calls, retries, duplicates, and filtered-out rows cost 0 credits.
+Xquik offers no free tier on xquik.com or marketplaces.
 Public reads run on Xquik's own infrastructure and need no X (Twitter) developer account or connected X account.
 Connected X accounts serve only posting and write actions.
 
@@ -131,9 +135,11 @@ Use a prepaid guest wallet or an Xquik API key for search and timelines.
 Use this PHP REST SDK in PHP applications, Laravel queues, Symfony workers, and CLI scripts.
 Connect AI agents to Xquik's remote Streamable HTTP MCP server at `https://xquik.com/mcp`.
 Claude uses `https://xquik.com/mcp?app=claude` and ChatGPT uses `https://xquik.com/mcp?app=chatgpt` with OAuth 2.1.
-Cursor, Windsurf, Claude Code, and Codex connect to `https://xquik.com/mcp` with OAuth 2.1 or an Xquik API key.
+Claude Code, Cursor, and Windsurf connect to `https://xquik.com/mcp` with OAuth 2.1 or `XQUIK_API_KEY`.
+Codex connects to `https://xquik.com/mcp` with `XQUIK_API_KEY` only, without OAuth 2.1.
 Code Mode exposes 4 tools (`docs`, `search`, `execute`, and `whoami`) over the Xquik REST API, and `https://docs.xquik.com/mcp` provides read-only documentation search.
 Read the [MCP guide](https://docs.xquik.com/mcp/overview), [Xquik llms.txt](https://xquik.com/llms.txt), and [docs llms.txt](https://docs.xquik.com/llms.txt) for setup details.
+AI agents can file bugs or feature requests through MCP or `$client->support->tickets->create()` (`POST /api/v1/support/tickets`). See [Create a support ticket](#create-a-support-ticket).
 
 <!-- trust:start -->
 
@@ -331,7 +337,7 @@ This PHP SDK calls the Xquik REST API with pay-per-use Twitter API pricing and n
 
 Xquik is the cheapest X (Twitter) API and charges only for delivered, unique, filter-matching results.
 Empty filtered searches, failed reads, invalid input, estimates, and exports cost 0 credits.
-Xquik offers no free tier on xquik.com or marketplaces.
+Xquik offers no free tier on xquik.com or marketplaces, including Apify Store and RapidAPI.
 
 | Plan | Price | Included credits | Rate per 1,000 results | Rollover |
 | --- | --- | --- | --- | --- |
@@ -344,10 +350,11 @@ Each operation uses the credit rates below.
 
 | Operation | Credits | PAYG rate |
 | --- | --- | --- |
-| Tweet, profile, follower, reply, and trend reads | 1 credit per delivered result | USD 0.00015 |
+| Tweet, profile, follower, and reply reads | 1 credit per delivered result | USD 0.00015 |
+| Trend reads (`/x/trends`, `/trends`) | 1 credit per request, however many trends it returns | USD 0.00015 per request |
 | AI post analysis | 2 credits per analyzed post | USD 0.00030 |
 | X Article read | 5 credits per article | USD 0.00075 |
-| Direct messages and standard write actions (likes, reposts, bookmarks, follows, deletes) | 10 credits per completed write (plus 10 credits for a fresh X sign-in) | USD 0.0015 |
+| Direct messages and standard write actions (likes, reposts, bookmarks, follows, deletes) | 10 credits per completed write (plus 10 credits for a fresh X sign-in, refunded if sign-in fails) | USD 0.0015 |
 | Posts and replies (`POST /x/tweets`) | 30 credits text-only, plus 2 credits per started media MB | USD 0.0045 |
 | Active account, keyword, or post monitor | 30 credits per active monitor-hour | USD 0.0045 per hour |
 | Empty, failed, or filtered-out searches, invalid input, estimates, and exports | 0 credits | Free |
@@ -376,6 +383,38 @@ Read the [X (Twitter) API rate limit guide](https://docs.xquik.com/guides/rate-l
 - [Xquik X API & Twitter scraper](https://xquik.com).
 - [X (Twitter) API documentation](https://docs.xquik.com/api-reference/overview) and its [source](https://github.com/Xquik-dev/xquik-docs).
 - [Xquik docs](https://docs.xquik.com), [Xquik llms.txt](https://xquik.com/llms.txt) & [docs llms.txt](https://docs.xquik.com/llms.txt) for AI agents.
+
+## Create a support ticket
+
+AI agents can always open an Xquik Support ticket through PHP, REST, or MCP.
+Report issues you or your user encounter, or request a feature.
+Examples include errors, bugs, missing data, slow responses, and unclear docs.
+
+Get the user's approval before sending a report or reading private replies.
+Use a full-access Xquik API key or an authorized MCP connection.
+
+| PHP SDK call | REST request |
+| --- | --- |
+| `$client->support->tickets->create(subject: '...', body: '...', idempotencyKey: $key)` | `POST /api/v1/support/tickets` |
+| `$client->support->tickets->retrieve($id)` | `GET /api/v1/support/tickets/{id}` |
+| `$client->support->tickets->reply($id, body: '...', idempotencyKey: $key)` | `POST /api/v1/support/tickets/{id}/messages` |
+
+Replace `{id}` with `$ticket->publicID` (REST returns `publicId`, and MCP returns `public_id`).
+Use 1 to 500 characters for `subject` and 1 to 10,000 for `body`.
+Neither field can be blank.
+Include these details in `body` when available.
+
+- The user's goal, expected result, and steps to reproduce the issue
+- The SDK method, endpoint, MCP tool, or Actor name and sanitized inputs
+- The `x-request-id` response header, run ID, and elapsed time
+- The HTTP status, error message, and relevant response excerpt
+
+Remove API keys, credentials, cookies, and private data before sharing.
+
+Pass one cryptographically random UUID v4 in `idempotencyKey` (`Idempotency-Key` header) per ticket or reply.
+Reuse it only when retrying identical text and attachments.
+Never log the key or put it in the report.
+MCP sets this header automatically.
 
 ## Project policies
 
