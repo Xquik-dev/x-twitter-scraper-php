@@ -12,7 +12,7 @@ Describe the user-visible result.
 - [ ] I signed every commit with `git commit --signoff`.
 - [ ] `bin/check-local` passed on this exact head.
 
-## Contract Impact
+## Contract impact
 
 State any API, compatibility, security, or release impact.
 

@@ -1,4 +1,4 @@
-# OpenSSF Best Practices Evidence
+# OpenSSF best practices evidence
 
 This register tracks the Gold assessment for this repository.
 
@@ -10,7 +10,7 @@ The assessment date is 2026-07-23.
 
 This active, public PHP SDK qualifies for the OpenSSF Best Practices badge.
 
-## Verified Technical Controls
+## Verified technical controls
 
 | Area | Evidence |
 | --- | --- |
@@ -46,7 +46,7 @@ The loopback service suite also parses generated response models.
 
 REUSE validates license metadata for all 969 repository files.
 
-## Release Provenance
+## Release provenance
 
 Release v0.13.2 provides an attested Composer archive and Sigstore bundle.
 Its tag targets commit `66eb960e5324007f28792e5b4e5c99456005ece3`.
@@ -55,7 +55,7 @@ GitHub verifies that archive against the former release workflow and hosted-runn
 Later releases come from `bin/release-local` on a maintainer machine.
 Anyone can rebuild a release archive from its tag and compare the bytes.
 
-## Outstanding Gold Blockers
+## Outstanding gold blockers
 
 Human and organizational evidence remains incomplete.
 
