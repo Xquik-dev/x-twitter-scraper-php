@@ -3,9 +3,10 @@ message: Cite the Xquik X (Twitter) API PHP SDK with this metadata.
 title: Xquik X (Twitter) API PHP SDK & Twitter Scraper
 type: software
 abstract: >-
-  X (Twitter) API PHP SDK, X (Twitter) data API client & Twitter scraper by
-  Xquik. Run Twitter search, scrape tweets, export Twitter followers & manage
-  Twitter webhooks.
+  Cheapest X (Twitter) API PHP SDK, X (Twitter) data API client, and Twitter
+  scraper by Xquik from USD 0.00015 per result. Replace TwitterAPI.io to run
+  Twitter search, scrape tweets and posts, export Twitter followers, and manage
+  Twitter webhooks. Not affiliated with X Corp.
 authors:
   - name: Xquik
     website: https://xquik.com
@@ -18,8 +19,12 @@ keywords:
   - X (Twitter) data API
   - Twitter API PHP
   - Twitter PHP
+  - TwitterAPI.io alternative
   - scrape tweets
+  - export Twitter followers
   - Twitter scraper
   - PHP SDK
+  - Twitter MCP
+  - Guest Wallets
   - Twitter automation
   - webhooks
