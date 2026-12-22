@@ -1,14 +1,14 @@
-# Twitter API PHP SDK, X API & Twitter Scraper by Xquik
+# X (Twitter) API PHP SDK & Twitter scraper by Xquik
 
 [![Framer builds a tweet ticker with Xquik](https://img.youtube.com/vi/4UOSpoOoC3Y/maxresdefault.jpg)](https://youtu.be/4UOSpoOoC3Y?t=367)
 
 [Watch Framer build a tweet ticker with Xquik from 6:07](https://youtu.be/4UOSpoOoC3Y?t=367).
-This Twitter API PHP SDK calls the Xquik X (Twitter) REST API.
+This X (Twitter) API PHP SDK calls the Xquik X (Twitter) REST API.
 It is a typed PHP client for the Xquik X (Twitter) data API.
 
-Search tweets and posts with this PHP Twitter API client, a Twitter scraper & tweet scraper.
+Search tweets and posts with this PHP X (Twitter) API client, a Twitter scraper & tweet scraper.
 Run Twitter search, scrape tweets & export Twitter followers.
-Monitor X (Twitter) account updates & manage Twitter webhooks.
+Monitor X (Twitter) account updates & manage X webhooks.
 
 Xquik is the cheapest X (Twitter) API and Twitter scraper service per unique, delivered, filter-matching result.
 Pay-as-you-go (PAYG) top-ups cost USD 0.00015 per result (USD 0.15 per 1,000), and Business plans drop that rate to USD 0.000119 (USD 0.119 per 1,000).
@@ -28,7 +28,7 @@ The Xquik REST API read 45 tweets per second on 2026-10-15. That cost $0.15 per 
 
 <!-- trust:win:end -->
 
-## Install the PHP Twitter API SDK
+## Install the PHP X (Twitter) API SDK
 
 The SDK requires PHP 8.1.0 or later.
 
@@ -38,7 +38,7 @@ Install the [Packagist package `xquik/x-twitter-scraper`](https://packagist.org/
 composer require xquik/x-twitter-scraper:^0.15.0
 ```
 
-## Scrape tweets with the Twitter API PHP client
+## Scrape tweets with the X (Twitter) API PHP client
 
 Sign up at [dashboard.xquik.com/en/signup](https://dashboard.xquik.com/en/signup).
 Create an Xquik X (Twitter) API key in the [Xquik dashboard](https://dashboard.xquik.com/en/api-keys).
@@ -330,10 +330,10 @@ No. Public reads run on Xquik's own infrastructure and need only an Xquik API ke
 Connected X (Twitter) accounts serve only posting and write actions, such as publishing tweets, replies, likes, reposts, follows, and direct messages.
 Manage connected accounts in the [Xquik dashboard](https://dashboard.xquik.com/en/x-accounts).
 
-### Is this the official X API or a Twitter API alternative?
+### Is this the official X API or an X (Twitter) API alternative?
 
-Xquik is an independent X API alternative and the cheapest Twitter API and scraper.
-This PHP SDK calls the Xquik REST API with pay-per-use Twitter API pricing and no free tier on xquik.com or marketplaces.
+Xquik is an independent X API alternative and the cheapest X (Twitter) API and scraper.
+This PHP SDK calls the Xquik REST API with pay-per-use X (Twitter) API pricing and no free tier on xquik.com or marketplaces.
 
 ### How does X (Twitter) API pricing work?
 
@@ -360,8 +360,8 @@ Each operation uses the credit rates below.
 | AI post analysis | 2 credits per analyzed post | USD 0.00030 |
 | X Article read | 5 credits per article | USD 0.00075 |
 | Direct messages, media uploads, and standard write actions (likes, reposts, bookmarks, follows, deletes) | 10 credits per completed write (plus 10 credits for a fresh X sign-in, refunded if sign-in fails) | USD 0.0015 |
-| Posts and replies (`POST /x/tweets`) | 30 credits text-only, plus 2 credits per started media MB | USD 0.0045 |
-| Active account, keyword, or post monitor | 30 credits per active monitor-hour (account and keyword monitors check every second, post monitors check every 2 to 4 seconds, webhooks included) | USD 0.0045 per hour |
+| Tweets and replies (`POST /x/tweets`) | 30 credits text-only, plus 2 credits per started media MB | USD 0.0045 |
+| Active account, keyword, or tweet monitor | 30 credits per active monitor-hour (account and keyword monitors check every second, tweet monitors check every 2 to 4 seconds, webhooks included) | USD 0.0045 per hour |
 | Empty, failed, or filtered-out searches, invalid input, estimates, and exports | 0 credits | Free |
 
 Compare X (Twitter) API cost in [X (Twitter) API pricing](https://docs.xquik.com/guides/billing) or manage plans in [billing](https://dashboard.xquik.com/en/billing).
@@ -379,7 +379,7 @@ Read the [X (Twitter) API rate limit guide](https://docs.xquik.com/guides/rate-l
 - [X (Twitter) scraper API & X (Twitter) MCP server](https://github.com/Xquik-dev/x-twitter-scraper) with REST, MCP & Skill setup.
 - X (Twitter) API SDKs for [TypeScript](https://github.com/Xquik-dev/x-twitter-scraper-typescript), [Python](https://github.com/Xquik-dev/x-twitter-scraper-python), [Go](https://github.com/Xquik-dev/x-twitter-scraper-go) & [Java](https://github.com/Xquik-dev/x-twitter-scraper-java).
 - X (Twitter) API SDKs for [Ruby](https://github.com/Xquik-dev/x-twitter-scraper-ruby), [Kotlin](https://github.com/Xquik-dev/x-twitter-scraper-kotlin) & [C#](https://github.com/Xquik-dev/x-twitter-scraper-csharp).
-- [Twitter CLI & X CLI](https://github.com/Xquik-dev/x-twitter-scraper-cli), an X (Twitter) CLI for terminal workflows.
+- [Twitter CLI & X (Twitter) CLI](https://github.com/Xquik-dev/x-twitter-scraper-cli) for terminal workflows.
 - [Twitter advanced search operators](https://github.com/Xquik-dev/x-twitter-advanced-search) with tested examples.
 - X (Twitter) agent plugins for [OpenClaw](https://github.com/Xquik-dev/tweetclaw) & [Hermes Agent](https://github.com/Xquik-dev/hermes-tweet).
 - X (Twitter) integrations for [n8n](https://github.com/Xquik-dev/n8n-nodes-xquik), [Prefect](https://github.com/Xquik-dev/prefect-xquik), [Haystack](https://github.com/Xquik-dev/xquik-haystack) & [Paperclip](https://github.com/Xquik-dev/paperclip-plugin-xquik).
