@@ -6,7 +6,7 @@
 This X (Twitter) API PHP SDK calls the Xquik X (Twitter) REST API.
 It is a typed PHP client for the Xquik X (Twitter) data API.
 
-Search tweets and posts with this PHP X (Twitter) API client, a Twitter scraper & tweet scraper.
+Search tweets and posts with this PHP Twitter API client, a Twitter scraper & tweet scraper.
 Run Twitter search, scrape tweets & export Twitter followers.
 Monitor X (Twitter) account updates & manage X (Twitter) webhooks.
 
@@ -28,7 +28,7 @@ The Xquik REST API read 45 tweets per second on 2026-10-15. That cost $0.15 per 
 
 <!-- trust:win:end -->
 
-## Install the PHP X (Twitter) API SDK
+## Install the PHP Twitter API SDK
 
 The SDK requires PHP 8.1.0 or later.
 
