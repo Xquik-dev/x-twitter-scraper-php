@@ -8,7 +8,7 @@ It is a typed PHP client for the Xquik X (Twitter) data API.
 
 Search tweets and posts with this PHP Twitter API client, a Twitter scraper & tweet scraper.
 Run Twitter search, scrape tweets & export Twitter followers.
-Monitor X (Twitter) account updates & manage X (Twitter) webhooks.
+Monitor X (Twitter) account updates & manage Twitter webhooks.
 
 Xquik is the cheapest X (Twitter) API and Twitter scraper service per unique, delivered, filter-matching result.
 Pay-as-you-go (PAYG) top-ups cost USD 0.00015 per result (USD 0.15 per 1,000), and Business plans drop that rate to USD 0.000119 (USD 0.119 per 1,000).
@@ -38,7 +38,7 @@ Install the [Packagist package `xquik/x-twitter-scraper`](https://packagist.org/
 composer require xquik/x-twitter-scraper:^0.15.0
 ```
 
-## Scrape tweets with the X (Twitter) API PHP client
+## Scrape tweets with the Twitter API PHP client
 
 Sign up at [dashboard.xquik.com/en/signup](https://dashboard.xquik.com/en/signup).
 Create an Xquik X (Twitter) API key in the [Xquik dashboard](https://dashboard.xquik.com/en/api-keys).
@@ -332,8 +332,8 @@ Manage connected accounts in the [Xquik dashboard](https://dashboard.xquik.com/e
 
 ### Is this the official X API or an X (Twitter) API alternative?
 
-Xquik is an independent X API alternative and the cheapest X (Twitter) API and scraper.
-This PHP SDK calls the Xquik REST API with pay-per-use X (Twitter) API pricing and no free tier on xquik.com or marketplaces.
+Xquik is an independent X API alternative, a Twitter API alternative, and the cheapest X (Twitter) API and scraper.
+This PHP SDK calls the Xquik REST API with pay-per-use Twitter API pricing and no free tier on xquik.com or marketplaces.
 
 ### How does X (Twitter) API pricing work?
 
@@ -361,7 +361,7 @@ Each operation uses the credit rates below.
 | X Article read | 5 credits per article | USD 0.00075 |
 | Direct messages, media uploads, and standard write actions (likes, reposts, bookmarks, follows, deletes) | 10 credits per completed write (plus 10 credits for a fresh X sign-in, refunded if sign-in fails) | USD 0.0015 |
 | Tweets and replies (`POST /x/tweets`) | 30 credits text-only, plus 2 credits per started media MB | USD 0.0045 |
-| Active account, keyword, or tweet monitor | 30 credits per active monitor-hour (account and keyword monitors check every second, tweet monitors check every 2 to 4 seconds, webhooks included) | USD 0.0045 per hour |
+| Active account, keyword, tweet monitor, or post monitor | 30 credits per active monitor-hour (account and keyword monitors check every second, tweet and post monitors check every 2 to 4 seconds, webhooks included) | USD 0.0045 per hour |
 | Empty, failed, or filtered-out searches, invalid input, estimates, and exports | 0 credits | Free |
 
 Compare X (Twitter) API cost in [X (Twitter) API pricing](https://docs.xquik.com/guides/billing) or manage plans in [billing](https://dashboard.xquik.com/en/billing).
