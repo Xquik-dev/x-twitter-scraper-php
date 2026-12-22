@@ -30,6 +30,7 @@ run_coverage_file() {
   coverage_command=(./scripts/test --coverage-php="$coverage_part")
   case "$test_file" in
     tests/Core/HttpErrorMappingTest.php | \
+      tests/Core/RedirectTest.php | \
       tests/Core/SdkPageTest.php | \
       tests/Core/UtilTest.php)
       ;;

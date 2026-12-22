@@ -8,6 +8,7 @@ declare(strict_types=1);
 
 namespace Tests\Core;
 
+use GuzzleHttp\Psr7\NoSeekStream;
 use Http\Client\Exception\NetworkException;
 use Http\Discovery\Psr17FactoryDiscovery;
 use Http\Mock\Client as MockClient;
@@ -27,6 +28,7 @@ use XTwitterScraper\Core\Exceptions\NotFoundException;
 use XTwitterScraper\Core\Exceptions\PermissionDeniedException;
 use XTwitterScraper\Core\Exceptions\RateLimitException;
 use XTwitterScraper\Core\Exceptions\UnprocessableEntityException;
+use XTwitterScraper\Core\FileParam;
 use XTwitterScraper\RequestOptions;
 
 /**
@@ -294,6 +296,131 @@ final class BaseClientTest extends TestCase
             $request,
         );
         $this->assertSame('https://example.test/safe', (string) $sameOrigin->getUri());
+    }
+
+    #[DataProvider('sameOriginLocations')]
+    #[Test]
+    public function testRedirectLocationResolvesAgainstTheRequest(string $location, string $expected): void
+    {
+        $redirected = $this->client($this->options())->inspectFollowRedirect(
+            $this->response(302, ['Location' => $location]),
+            Psr17FactoryDiscovery::findRequestFactory()->createRequest('GET', 'https://example.test:8443/v1/items?limit=5'),
+        );
+
+        $this->assertSame($expected, (string) $redirected->getUri());
+    }
+
+    /**
+     * @return array<string,array{string,string}>
+     */
+    public static function sameOriginLocations(): array
+    {
+        return [
+            'absolute path' => ['/v2/items?tag=a&tag=b', 'https://example.test:8443/v2/items?tag=a&tag=b'],
+            'relative path' => ['posts', 'https://example.test:8443/v1/posts'],
+            'query only' => ['?page=2', 'https://example.test:8443/v1/items?page=2'],
+            'no scheme' => ['//example.test:8443/v2', 'https://example.test:8443/v2'],
+            'origin only' => ['https://example.test:8443', 'https://example.test:8443'],
+        ];
+    }
+
+    #[DataProvider('refusedLocations')]
+    #[Test]
+    public function testRedirectLocationIsRefused(string $location, string $message): void
+    {
+        $this->expectException(APIConnectionException::class);
+        $this->expectExceptionMessage($message);
+
+        $this->client($this->options())->inspectFollowRedirect(
+            $this->response(302, ['Location' => $location]),
+            Psr17FactoryDiscovery::findRequestFactory()->createRequest('GET', 'https://example.test:8443/v1/items'),
+        );
+    }
+
+    /**
+     * @return array<string,array{string,string}>
+     */
+    public static function refusedLocations(): array
+    {
+        return [
+            'default port' => ['https://example.test/v1/items', 'Cross-origin redirect blocked'],
+            'other host without a scheme' => ['//other.test:8443/v1/items', 'Cross-origin redirect blocked'],
+            'invalid port' => ['https://example.test:99999/v1/items', 'Redirection with an invalid Location header'],
+        ];
+    }
+
+    #[DataProvider('redirectedMethods')]
+    #[Test]
+    public function testRedirectStatusDecidesTheNextMethod(int $status, string $method, string $expected): void
+    {
+        $factory = Psr17FactoryDiscovery::findStreamFactory();
+        $request = Psr17FactoryDiscovery::findRequestFactory()
+            ->createRequest($method, 'https://example.test/old')
+            ->withHeader('Content-Type', 'application/json')
+            ->withBody($factory->createStream('{}'))
+        ;
+
+        $redirected = $this->client($this->options())->inspectFollowRedirect(
+            $this->response($status, ['Location' => '/new']),
+            $request,
+        );
+
+        $this->assertSame($expected, $redirected->getMethod());
+        $this->assertSame($expected === $method ? '{}' : '', (string) $redirected->getBody());
+        $this->assertSame($expected === $method, $redirected->hasHeader('Content-Type'));
+    }
+
+    /**
+     * @return iterable<string,array{int,string,string}>
+     */
+    public static function redirectedMethods(): iterable
+    {
+        foreach ([301, 302, 303, 307, 308] as $status) {
+            foreach (['GET', 'HEAD', 'POST', 'DELETE'] as $method) {
+                $becomesGet = 'POST' === $method && $status < 307 || 'DELETE' === $method && 303 === $status;
+
+                yield "HTTP {$status}, {$method}" => [$status, $method, $becomesGet ? 'GET' : $method];
+            }
+        }
+    }
+
+    #[Test]
+    public function testRedirectSendsAnUploadAgain(): void
+    {
+        $transport = new MockClient;
+        $transport->addResponse($this->response(307, ['Location' => '/new']));
+        $transport->addResponse($this->response(200));
+        $options = $this->options($transport)->withMaxRetries(0);
+        $file = fopen('php://memory', 'r+');
+        $this->assertNotFalse($file);
+        fwrite($file, 'fake image');
+        rewind($file);
+
+        $this->client($options)->request(
+            'POST',
+            '/old',
+            headers: ['Content-Type' => 'multipart/form-data'],
+            body: ['media' => FileParam::fromResource($file, filename: 'image.png')],
+        );
+
+        [$first, $second] = $transport->getRequests();
+        $this->assertStringContainsString('fake image', (string) $first->getBody());
+        $this->assertSame((string) $first->getBody(), (string) $second->getBody());
+        $this->assertSame($first->getHeaderLine('Content-Type'), $second->getHeaderLine('Content-Type'));
+    }
+
+    #[Test]
+    public function testRedirectNeedsABodyThatCanBeSentAgain(): void
+    {
+        $request = Psr17FactoryDiscovery::findRequestFactory()
+            ->createRequest('POST', 'https://example.test/old')
+            ->withBody(new NoSeekStream(Psr17FactoryDiscovery::findStreamFactory()->createStream('{}')))
+        ;
+
+        $this->expectException(APIConnectionException::class);
+        $this->expectExceptionMessage('Redirect needs a request body that can be sent again');
+
+        $this->client($this->options())->inspectFollowRedirect($this->response(307, ['Location' => '/new']), $request);
     }
 
     #[Test]

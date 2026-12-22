@@ -8,11 +8,13 @@ declare(strict_types=1);
 
 namespace XTwitterScraper\Core;
 
+use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\StreamFactoryInterface;
 use Psr\Http\Message\StreamInterface;
 use Psr\Http\Message\UriInterface;
+use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 /**
  * @phpstan-type SSEvent = array{
@@ -30,6 +32,11 @@ final class Util
     public const JSONL_CONTENT_TYPE = '/^application\/(?:x-(?:n|l)djson|(?:x-)?jsonl)(?:\s*;|$)/i';
 
     public const STREAMING_CONTENT_TYPE = ['/^text\/event-stream/', self::JSONL_CONTENT_TYPE];
+
+    private const SYMFONY_CLIENTS = [
+        'Symfony\Component\HttpClient\HttplugClient',
+        'Symfony\Component\HttpClient\Psr18Client',
+    ];
 
     public static function getenv(string $key): ?string
     {
@@ -291,6 +298,53 @@ final class Util
         return $base->withQuery($qs);
     }
 
+    public static function resolveUri(UriInterface $base, string $reference): UriInterface
+    {
+        $parsed = parse_url($reference) ?: [];
+        $path = $parsed['path'] ?? '';
+        $uri = $base->withQuery($parsed['query'] ?? '');
+
+        if (isset($parsed['scheme'])) {
+            $uri = $uri->withScheme($parsed['scheme']);
+        }
+        if (isset($parsed['host'])) {
+            $uri = $uri->withHost($parsed['host'])->withPort($parsed['port'] ?? null)->withPath($path);
+        } elseif (str_starts_with($path, '/')) {
+            $uri = $uri->withPath($path);
+        } elseif ('' !== $path) {
+            $folder = substr($base->getPath(), 0, (int) strrpos($base->getPath(), '/'));
+            $uri = $uri->withPath("{$folder}/{$path}");
+        }
+        if (isset($parsed['user'])) {
+            $uri = $uri->withUserInfo($parsed['user'], $parsed['pass'] ?? null);
+        }
+
+        return $uri;
+    }
+
+    public static function withoutRedirects(ClientInterface $client): ClientInterface
+    {
+        if (!in_array($client::class, self::SYMFONY_CLIENTS, true)) {
+            return $client;
+        }
+
+        $options = ['max_redirects' => 0];
+        if (method_exists($client, 'withOptions')) {
+            $limited = $client->withOptions($options);
+            assert($limited instanceof ClientInterface);
+
+            return $limited;
+        }
+
+        $property = new \ReflectionProperty($client, 'client');
+        $inner = $property->getValue($client);
+        assert($inner instanceof HttpClientInterface);
+        $limited = clone $client;
+        $property->setValue($limited, $inner->withOptions($options));
+
+        return $limited;
+    }
+
     public static function isStreamingRequest(RequestInterface $request): bool
     {
         $accept = $request->getHeaderLine('Accept');
@@ -342,7 +396,7 @@ final class Util
     }
 
     /**
-     * @param bool|int|float|string|resource|\Traversable<mixed,>|array<string,mixed>|null $body
+     * @param bool|int|float|string|resource|StreamInterface|\Traversable<mixed,>|array<string,mixed>|null $body
      */
     public static function withSetBody(
         StreamFactoryInterface $factory,

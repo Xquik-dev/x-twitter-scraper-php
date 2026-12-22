@@ -11,6 +11,7 @@ namespace XTwitterScraper\Core\Implementation;
 use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
+use XTwitterScraper\Core\Util;
 
 /**
  * @internal
@@ -22,7 +23,7 @@ final class StreamingHttpClient implements ClientInterface
     public function sendRequest(RequestInterface $request, ?float $timeout = null): ResponseInterface
     {
         if (is_a($this->inner, '\GuzzleHttp\Client')) {
-            $options = ['http_errors' => false, 'stream' => true];
+            $options = ['allow_redirects' => false, 'http_errors' => false, 'stream' => true];
             if (null !== $timeout) {
                 $options['timeout'] = $timeout;
             }
@@ -30,6 +31,6 @@ final class StreamingHttpClient implements ClientInterface
             return $this->inner->send($request, $options);
         }
 
-        return $this->inner->sendRequest($request);
+        return Util::withoutRedirects($this->inner)->sendRequest($request);
     }
 }

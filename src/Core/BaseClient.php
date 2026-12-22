@@ -11,6 +11,7 @@ namespace XTwitterScraper\Core;
 use Psr\Http\Client\ClientExceptionInterface;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
+use Psr\Http\Message\StreamInterface;
 use Psr\Http\Message\UriInterface;
 use XTwitterScraper\Core\Contracts\BasePage;
 use XTwitterScraper\Core\Contracts\BaseResponse;
@@ -180,12 +181,41 @@ abstract class BaseClient
             throw new APIConnectionException($req, message: 'Redirection without Location header');
         }
 
-        $uri = Util::joinUri($req->getUri(), path: $location);
+        if (false === parse_url($location)) {
+            throw new APIConnectionException($req, message: 'Redirection with an invalid Location header');
+        }
+
+        $uri = Util::resolveUri($req->getUri(), reference: $location);
         if (!$this->sameOrigin($req->getUri(), $uri) || $req->getUri()->getUserInfo() !== $uri->getUserInfo()) {
             throw new APIConnectionException($req, message: 'Cross-origin redirect blocked');
         }
 
-        return $req->withUri($uri);
+        $method = $req->getMethod();
+        $becomesGet = match ($rsp->getStatusCode()) {
+            301, 302 => 'POST' === $method,
+            303 => !in_array($method, ['GET', 'HEAD'], true),
+            default => false,
+        };
+        $req = $req->withUri($uri);
+        if ($becomesGet) {
+            assert(!is_null($this->options->streamFactory));
+
+            return $req
+                ->withMethod('GET')
+                ->withBody($this->options->streamFactory->createStream())
+                ->withoutHeader('Content-Length')
+                ->withoutHeader('Content-Type')
+                ->withoutHeader('Transfer-Encoding')
+            ;
+        }
+
+        try {
+            $req->getBody()->rewind();
+        } catch (\RuntimeException $e) {
+            throw new APIConnectionException($req, message: 'Redirect needs a request body that can be sent again', previous: $e);
+        }
+
+        return $req;
     }
 
     /**
@@ -268,7 +298,7 @@ abstract class BaseClient
     /**
      * @internal
      *
-     * @param bool|int|float|string|resource|\Traversable<mixed,>|array<string,mixed>|null $data
+     * @param bool|int|float|string|resource|StreamInterface|\Traversable<mixed,>|array<string,mixed>|null $data
      */
     protected function sendRequest(
         RequestOptions $opts,
@@ -294,9 +324,9 @@ abstract class BaseClient
             if ($transporter instanceof StreamingHttpClient) {
                 $rsp = $transporter->sendRequest($req, timeout: $opts->timeout);
             } elseif (is_a($transporter, '\GuzzleHttp\Client')) {
-                $rsp = $transporter->send($req, ['http_errors' => false, 'timeout' => $opts->timeout]);
+                $rsp = $transporter->send($req, ['allow_redirects' => false, 'http_errors' => false, 'timeout' => $opts->timeout]);
             } else {
-                $rsp = $transporter->sendRequest($req);
+                $rsp = Util::withoutRedirects($transporter)->sendRequest($req);
             }
         } catch (ClientExceptionInterface $e) {
             $err = $e;
@@ -312,7 +342,7 @@ abstract class BaseClient
 
             $req = $this->followRedirect($rsp, req: $req);
 
-            return $this->sendRequest($opts, req: $req, data: $data, retryCount: $retryCount, redirectCount: ++$redirectCount);
+            return $this->sendRequest($opts, req: $req, data: $req->getBody(), retryCount: $retryCount, redirectCount: ++$redirectCount);
         }
 
         if ($code >= 400 || is_null($rsp)) {
