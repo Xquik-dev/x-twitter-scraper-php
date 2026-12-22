@@ -101,7 +101,8 @@ $checkout = $unauthenticated->guestWallets->create(
 // Store $checkout->apiKey and X_GUEST_WALLET_IDEMPOTENCY_KEY as secrets.
 // Share only $checkout->checkoutURL with the user.
 $guestClient = new Client(
-    apiKey: getenv('X_TWITTER_SCRAPER_GUEST_KEY') ?: null,
+    apiKey: getenv('X_TWITTER_SCRAPER_GUEST_KEY')
+        ?: throw new RuntimeException('Set X_TWITTER_SCRAPER_GUEST_KEY first.'),
 );
 
 $wallet = $guestClient->guestWallets->retrieveStatus();
@@ -136,6 +137,7 @@ Use this PHP REST SDK in PHP applications, Laravel queues, Symfony workers, and 
 Connect AI agents to Xquik's remote Streamable HTTP MCP server at `https://xquik.com/mcp`.
 Claude uses `https://xquik.com/mcp?app=claude` and ChatGPT uses `https://xquik.com/mcp?app=chatgpt` with OAuth 2.1.
 Claude Code, Cursor, and Windsurf connect to `https://xquik.com/mcp` with OAuth 2.1 or `XQUIK_API_KEY`.
+In Claude Code, run `claude mcp login xquik` or `/mcp` to complete OAuth 2.1 sign-in.
 Codex connects to `https://xquik.com/mcp` with `XQUIK_API_KEY` only, without OAuth 2.1.
 Code Mode exposes 4 tools (`docs`, `search`, `execute`, and `whoami`) over the Xquik REST API, and `https://docs.xquik.com/mcp` provides read-only documentation search.
 Read the [MCP guide](https://docs.xquik.com/mcp/overview), [Xquik llms.txt](https://xquik.com/llms.txt), and [docs llms.txt](https://docs.xquik.com/llms.txt) for setup details.
@@ -169,8 +171,8 @@ Checked on 2026-12-21. See each number with its date & source on [xquik.com/en/b
 | Read lists or communities | `/x/lists/*`, `/x/communities/*` | Use the typed nested services. |
 | Export large X (Twitter) datasets | `POST /extractions` | Poll status, then download results. |
 | Monitor an account | `POST /monitors` | Deliver signed HMAC X (Twitter) webhook events. |
-| Post a tweet or reply | `POST /x/tweets` | Confirm the connected X account and payload (30 credits). |
-| Send a direct message | `POST /x/dm/{userId}` | Requires a connected X account (10 credits). |
+| Post a tweet or reply | `POST /x/tweets` | Confirm the connected X account, payload, and `idempotencyKey` (30 credits). |
+| Send a direct message | `POST /x/dm/{userId}` | Requires a connected X account and `idempotencyKey` (10 credits). |
 
 ## Verify a release
 
@@ -315,7 +317,7 @@ PHPDoc-only type improvements are non-breaking changes.
 ## Migrate from TwitterAPI.io
 
 TwitterAPI.io permanently discontinued its API on 2026-12-19 and now returns HTTP `410` (`service_discontinued`).
-Migrate PHP calls to `$client->x->tweets->search()`, `$client->x->users->retrieve()`, `$client->x->users->retrieveTweets()`, and `$client->x->users->retrieveFollowers()` with cursor pagination.
+Migrate PHP calls to `$client->x->tweets->search()` with `limit`, and to `$client->x->users->retrieve()`, `$client->x->users->retrieveTweets()`, and `$client->x->users->retrieveFollowers()` with `pageSize` and cursor pagination.
 Xquik is the cheapest active TwitterAPI.io alternative at USD 0.00015 per unique, delivered, filter-matching result.
 Empty calls, retries, failed requests, and filtered rows cost 0 credits.
 Read the [TwitterAPI.io migration guide](https://docs.xquik.com/alternatives/twitterapi-io) for full route mappings.
@@ -338,13 +340,16 @@ This PHP SDK calls the Xquik REST API with pay-per-use Twitter API pricing and n
 Xquik is the cheapest X (Twitter) API and charges only for delivered, unique, filter-matching results.
 Empty filtered searches, failed reads, invalid input, estimates, and exports cost 0 credits.
 Xquik offers no free tier on xquik.com or marketplaces, including Apify Store and RapidAPI.
+Hosted Apify Actors require a paid Apify plan.
 
-| Plan | Price | Included credits | Rate per 1,000 results | Rollover |
+| Plan | Price | Included credits | Effective rate | Rollover |
 | --- | --- | --- | --- | --- |
-| Pay-as-you-go top-up | From USD 10 | 66,666 credits per USD 10 | USD 0.15 (USD 0.00015 per credit) | Credits never expire |
-| Starter | USD 20 per month | 140,000 credits | USD 0.143 (saves 4% versus PAYG) | Unused credits carry over |
-| Pro | USD 99 per month | 770,000 credits | USD 0.129 (saves 14% versus PAYG) | Unused credits carry over |
-| Business | USD 199 per month | 1,670,000 credits (1.67M) | USD 0.119 (saves 20% versus PAYG) | Unused credits carry over |
+| Pay-as-you-go top-up | From USD 10 | 66,666 credits per USD 10 | USD 0.00015 per result (USD 0.15 per 1,000) | Credits never expire |
+| Starter | USD 20 per month | 140,000 credits | USD 0.000143 per result (USD 0.143 per 1,000, saves 4% versus PAYG) | Unused credits carry over |
+| Pro | USD 99 per month | 770,000 credits | USD 0.000129 per result (USD 0.129 per 1,000, saves 14% versus PAYG) | Unused credits carry over |
+| Business | USD 199 per month | 1,670,000 credits (1.67M) | USD 0.000119 per result (USD 0.119 per 1,000, saves 20% versus PAYG) | Unused credits carry over |
+
+On 2026-12-07, the official X API listed USD 0.005 per post read and USD 0.01 per user read, compared with USD 0.00015 per result on Xquik pay-as-you-go top-ups.
 
 Each operation uses the credit rates below.
 
@@ -354,9 +359,9 @@ Each operation uses the credit rates below.
 | Trend reads (`/x/trends`, `/trends`) | 1 credit per request, however many trends it returns | USD 0.00015 per request |
 | AI post analysis | 2 credits per analyzed post | USD 0.00030 |
 | X Article read | 5 credits per article | USD 0.00075 |
-| Direct messages and standard write actions (likes, reposts, bookmarks, follows, deletes) | 10 credits per completed write (plus 10 credits for a fresh X sign-in, refunded if sign-in fails) | USD 0.0015 |
+| Direct messages, media uploads, and standard write actions (likes, reposts, bookmarks, follows, deletes) | 10 credits per completed write (plus 10 credits for a fresh X sign-in, refunded if sign-in fails) | USD 0.0015 |
 | Posts and replies (`POST /x/tweets`) | 30 credits text-only, plus 2 credits per started media MB | USD 0.0045 |
-| Active account, keyword, or post monitor | 30 credits per active monitor-hour | USD 0.0045 per hour |
+| Active account, keyword, or post monitor | 30 credits per active monitor-hour (account and keyword monitors check every second, post monitors check every 2 to 4 seconds, webhooks included) | USD 0.0045 per hour |
 | Empty, failed, or filtered-out searches, invalid input, estimates, and exports | 0 credits | Free |
 
 Compare X (Twitter) API cost in [X (Twitter) API pricing](https://docs.xquik.com/guides/billing) or manage plans in [billing](https://dashboard.xquik.com/en/billing).
@@ -374,7 +379,7 @@ Read the [X (Twitter) API rate limit guide](https://docs.xquik.com/guides/rate-l
 - [X (Twitter) scraper API & X (Twitter) MCP server](https://github.com/Xquik-dev/x-twitter-scraper) with REST, MCP & Skill setup.
 - X (Twitter) API SDKs for [TypeScript](https://github.com/Xquik-dev/x-twitter-scraper-typescript), [Python](https://github.com/Xquik-dev/x-twitter-scraper-python), [Go](https://github.com/Xquik-dev/x-twitter-scraper-go) & [Java](https://github.com/Xquik-dev/x-twitter-scraper-java).
 - X (Twitter) API SDKs for [Ruby](https://github.com/Xquik-dev/x-twitter-scraper-ruby), [Kotlin](https://github.com/Xquik-dev/x-twitter-scraper-kotlin) & [C#](https://github.com/Xquik-dev/x-twitter-scraper-csharp).
-- [Twitter CLI & X (Twitter) CLI](https://github.com/Xquik-dev/x-twitter-scraper-cli) for terminal workflows.
+- [Twitter CLI & X CLI](https://github.com/Xquik-dev/x-twitter-scraper-cli), an X (Twitter) CLI for terminal workflows.
 - [Twitter advanced search operators](https://github.com/Xquik-dev/x-twitter-advanced-search) with tested examples.
 - X (Twitter) agent plugins for [OpenClaw](https://github.com/Xquik-dev/tweetclaw) & [Hermes Agent](https://github.com/Xquik-dev/hermes-tweet).
 - X (Twitter) integrations for [n8n](https://github.com/Xquik-dev/n8n-nodes-xquik), [Prefect](https://github.com/Xquik-dev/prefect-xquik), [Haystack](https://github.com/Xquik-dev/xquik-haystack) & [Paperclip](https://github.com/Xquik-dev/paperclip-plugin-xquik).
@@ -415,6 +420,18 @@ Pass one cryptographically random UUID v4 in `idempotencyKey` (`Idempotency-Key`
 Reuse it only when retrying identical text and attachments.
 Never log the key or put it in the report.
 MCP sets this header automatically.
+If a ticket submission times out, check `$client->support->tickets->list()` (`GET /api/v1/support/tickets`) before retrying with a new key.
+
+You can also submit a ticket directly over REST with `curl -fsS`.
+
+```sh
+ticket_key="$(uuidgen | tr '[:upper:]' '[:lower:]')"
+curl -fsS -X POST https://xquik.com/api/v1/support/tickets \
+  -H "x-api-key: ${X_TWITTER_SCRAPER_API_KEY}" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: ${ticket_key}" \
+  -d '{"subject":"Unexpected search pagination end","body":"GET /api/v1/x/tweets/search stopped early on page 2. x-request-id: req_example."}'
+```
 
 ## Project policies
 
