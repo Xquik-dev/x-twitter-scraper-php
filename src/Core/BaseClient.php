@@ -257,6 +257,16 @@ abstract class BaseClient
 
     /**
      * @internal
+     */
+    protected function httpErrorResponse(ClientExceptionInterface $exception): ?ResponseInterface
+    {
+        $rsp = method_exists($exception, 'getResponse') ? $exception->getResponse() : null;
+
+        return $rsp instanceof ResponseInterface && $rsp->getStatusCode() >= 400 ? $rsp : null;
+    }
+
+    /**
+     * @internal
      *
      * @param bool|int|float|string|resource|\Traversable<mixed,>|array<string,mixed>|null $data
      */
@@ -284,12 +294,13 @@ abstract class BaseClient
             if ($transporter instanceof StreamingHttpClient) {
                 $rsp = $transporter->sendRequest($req, timeout: $opts->timeout);
             } elseif (is_a($transporter, '\GuzzleHttp\Client')) {
-                $rsp = $transporter->send($req, ['timeout' => $opts->timeout]);
+                $rsp = $transporter->send($req, ['http_errors' => false, 'timeout' => $opts->timeout]);
             } else {
                 $rsp = $transporter->sendRequest($req);
             }
         } catch (ClientExceptionInterface $e) {
             $err = $e;
+            $rsp = $this->httpErrorResponse($e);
         }
 
         $code = $rsp?->getStatusCode();

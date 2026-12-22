@@ -10,6 +10,9 @@ namespace Tests\Core;
 
 use GuzzleHttp\Client as GuzzleClient;
 use GuzzleHttp\Handler\MockHandler;
+use GuzzleHttp\HandlerStack;
+use GuzzleHttp\Psr7\Request;
+use GuzzleHttp\Psr7\Response;
 use Http\Discovery\Psr17FactoryDiscovery;
 use Http\Mock\Client as MockClient;
 use PHPUnit\Framework\Attributes\Test;
@@ -49,5 +52,14 @@ final class StreamingHttpClientTest extends TestCase
 
         $this->assertSame(202, $client->sendRequest($request)->getStatusCode());
         $this->assertCount(0, $handler);
+    }
+
+    #[Test]
+    public function testReturnsHttpErrorsFromGuzzleClient(): void
+    {
+        $guzzle = new GuzzleClient(['handler' => HandlerStack::create(new MockHandler([new Response(429)]))]);
+        $client = new StreamingHttpClient($guzzle);
+
+        $this->assertSame(429, $client->sendRequest(new Request('GET', 'https://example.test'))->getStatusCode());
     }
 }

@@ -6,6 +6,7 @@
 - Filter events and subscribe to webhooks with `PostEventType` or `EventType`. Keyword monitors accept the 10 events in `KeywordEventType` and reject unsupported choices before sending the request.
 - Email challenges expose `challengeID`. Failed attempts can include `retryAfterMs`. Check the status after you submit a code. A second challenge has no connected account fields.
 - Errors expose parameter names, field suggestions, missing permissions and skipped post entries. Structured errors include `reason` and `nextStep`.
+- With Guzzle, HTTP 4xx and 5xx responses now raise `APIStatusException` or its subclasses instead of `APIConnectionException`. The SDK no longer retries errors such as HTTP 400, 401, and 402, and now waits for `Retry-After` on HTTP 429 and 503. If you catch `APIConnectionException` for HTTP errors, catch `APIStatusException` or its subclasses instead.
 
 ## 0.15.0 (2026-11-24)
 
