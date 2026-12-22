@@ -29,7 +29,8 @@ run_coverage_file() {
   coverage_part="$coverage_workspace/coverage-${coverage_index}.cov"
   coverage_command=(./scripts/test --coverage-php="$coverage_part")
   case "$test_file" in
-    tests/Core/SdkPageTest.php | \
+    tests/Core/HttpErrorMappingTest.php | \
+      tests/Core/SdkPageTest.php | \
       tests/Core/UtilTest.php)
       ;;
     *)

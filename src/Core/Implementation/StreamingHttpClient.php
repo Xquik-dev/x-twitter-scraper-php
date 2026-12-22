@@ -22,7 +22,7 @@ final class StreamingHttpClient implements ClientInterface
     public function sendRequest(RequestInterface $request, ?float $timeout = null): ResponseInterface
     {
         if (is_a($this->inner, '\GuzzleHttp\Client')) {
-            $options = ['stream' => true];
+            $options = ['http_errors' => false, 'stream' => true];
             if (null !== $timeout) {
                 $options['timeout'] = $timeout;
             }

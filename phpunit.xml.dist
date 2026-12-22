@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <phpunit
+  bootstrap="tests/bootstrap.php"
   cacheDirectory=".phpunit.cache"
   colors="true"
   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
@@ -19,6 +20,7 @@
       <exclude>./tests/mock-api-router.php</exclude>
       <exclude>./tests/UnsupportedMockTests.php</exclude>
       <exclude>./tests/Support</exclude>
+      <exclude>./tests/bootstrap.php</exclude>
     </testsuite>
   </testsuites>
 </phpunit>
