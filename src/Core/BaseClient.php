@@ -248,6 +248,11 @@ abstract class BaseClient
             return false;
         }
 
+        $asked = strtolower($rsp?->getHeaderLine('x-should-retry') ?? '');
+        if ('true' === $asked || 'false' === $asked) {
+            return 'true' === $asked;
+        }
+
         $code = $rsp?->getStatusCode();
         if (is_null($code) || 408 == $code || 409 == $code || 429 == $code || $code >= 500) {
             return true;
