@@ -39,6 +39,8 @@ abstract class BaseClient
 {
     protected UriInterface $baseUrl;
 
+    private bool $followSeeOther = true;
+
     /**
      * @internal
      *
@@ -52,6 +54,19 @@ abstract class BaseClient
     ) {
         assert(!is_null($this->options->uriFactory));
         $this->baseUrl = $this->options->uriFactory->createUri($baseUrl);
+    }
+
+    /**
+     * Returns a copy of the client whose requests end with an HTTP 303 response.
+     *
+     * @internal
+     */
+    public function endingWithSeeOther(): static
+    {
+        $client = clone $this;
+        $client->followSeeOther = false;
+
+        return $client;
     }
 
     /**
@@ -335,7 +350,7 @@ abstract class BaseClient
 
         $code = $rsp?->getStatusCode();
 
-        if ($code >= 300 && $code < 400) {
+        if ($code >= 300 && $code < 400 && ($this->followSeeOther || 303 !== $code)) {
             if ($redirectCount >= 20) {
                 throw new APIConnectionException($req, message: 'Maximum redirects exceeded');
             }

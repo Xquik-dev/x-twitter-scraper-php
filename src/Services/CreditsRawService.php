@@ -56,7 +56,7 @@ final class CreditsRawService implements CreditsRawContract
         );
 
         // @phpstan-ignore-next-line return.type
-        return $this->client->request(
+        return $this->client->endingWithSeeOther()->request(
             method: 'get',
             path: 'credits/topup/redirect',
             query: Util::array_transform_keys($parsed, ['sessionID' => 'session_id']),
