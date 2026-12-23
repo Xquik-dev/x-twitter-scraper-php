@@ -339,6 +339,7 @@ class ModelTest extends TestCase
             RequestOptions::with(maxRetries: 5),
         );
         $this->assertInstanceOf(FileParam::class, $safeBody['file']);
+        $this->assertInstanceOf(RequestOptions::class, $safeOptions);
         $this->assertSame(5, $safeOptions->maxRetries);
 
         $resource = fopen('php://temp', 'w+');
@@ -351,6 +352,7 @@ class ModelTest extends TestCase
             RequestOptions::with(maxRetries: 5),
         );
         $this->assertInstanceOf(FileParam::class, $oneShotBody['file']);
+        $this->assertInstanceOf(RequestOptions::class, $oneShotOptions);
         $this->assertSame(0, $oneShotOptions->maxRetries);
         fclose($resource);
     }

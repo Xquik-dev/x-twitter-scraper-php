@@ -18,23 +18,23 @@ use XTwitterScraper\RequestOptions;
 trait SdkParams
 {
     /**
-     * @param array<string, mixed>|RequestOptions|null $options
+     * @template TOptions of array<string, mixed>|RequestOptions|null
      *
-     * @return array{array<string, mixed>, RequestOptions}
+     * @param TOptions $options
+     *
+     * @return array{array<string, mixed>, TOptions}
      */
     public static function parseRequest(mixed $params, array|RequestOptions|null $options): array
     {
         $converter = self::converter();
         $state = new DumpState;
         $dumped = (array) Conversion::dump($converter, value: $params, state: $state);
-        // @phpstan-ignore-next-line argument.type
-        $opts = RequestOptions::parse($options);
 
         if (!$state->canRetry) {
-            $opts->maxRetries = 0;
+            $options = $options instanceof RequestOptions ? $options->withMaxRetries(0) : [...$options ?? [], 'maxRetries' => 0];
         }
 
         // @phpstan-ignore-next-line return.type
-        return [$dumped, $opts];
+        return [$dumped, $options];
     }
 }

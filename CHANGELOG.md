@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Client-level `maxRetries`, `timeout`, `initialRetryDelay`, and `maxRetryDelay` now apply to endpoint calls that pass parameters (such as `$client->x->users->retrieve('NASA')`), and setting `maxRetries` to `0` sends 1 request. Per-call `requestOptions` arrays override only the fields they set, while a `RequestOptions` object still overrides all 4 values. Callers with a short client `timeout` will now see it enforced on parameterized calls.
 - Listed drafts include `updatedAt`. Post events identify the monitored post and its author.
 - Filter events and subscribe to webhooks with `PostEventType` or `EventType`. Keyword monitors accept the 10 events in `KeywordEventType` and reject unsupported choices before sending the request.
 - Email challenges expose `challengeID`. Failed attempts can include `retryAfterMs`. Check the status after you submit a code. A second challenge has no connected account fields.
