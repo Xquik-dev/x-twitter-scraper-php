@@ -10,7 +10,9 @@ use Http\Discovery\Psr17FactoryDiscovery;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use XTwitterScraper\Client;
 use XTwitterScraper\Core\BaseClient;
+use XTwitterScraper\Core\Exceptions\InternalServerException;
 use XTwitterScraper\Core\Implementation\StreamingHttpClient;
 use XTwitterScraper\RequestOptions;
 
@@ -52,6 +54,25 @@ class RequestTimeoutTest extends TestCase
         $options = $mock->getLastOptions();
         $this->assertTrue($options['stream']);
         $this->assertSame(2.5, $options['timeout']);
+    }
+
+    #[Test]
+    public function testClientOptionsHoldForCallsWithParameters(): void
+    {
+        $mock = new MockHandler([new Response(500), new Response(200)]);
+        $client = new Client(apiKey: 'fake-api-key', baseUrl: 'http://localhost', requestOptions: [
+            'maxRetries' => 0,
+            'timeout' => 5,
+            'transporter' => new GuzzleClient(['handler' => HandlerStack::create($mock)]),
+        ]);
+
+        try {
+            $client->x->users->retrieve('example');
+            $this->fail('Expected the server error to be thrown.');
+        } catch (InternalServerException) {
+            $this->assertCount(1, $mock);
+            $this->assertSame(5.0, $mock->getLastOptions()['timeout']);
+        }
     }
 
     /**
