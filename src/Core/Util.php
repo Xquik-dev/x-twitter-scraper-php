@@ -251,6 +251,9 @@ final class Util
             throw new \InvalidArgumentException('Path templates must be strings.');
         }
         $mapped = array_map(static fn ($s) => rawurlencode(self::strVal($s)), array: array_slice($path, 1));
+        if ([] !== array_intersect(['', '.', '..'], $mapped)) {
+            throw new \InvalidArgumentException('Path parameters must not be empty, "." or "..".');
+        }
 
         return sprintf($template, ...$mapped);
     }

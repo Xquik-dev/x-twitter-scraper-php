@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Path parameters that are empty, `.`, or `..` now throw `InvalidArgumentException` before a request is sent.
 - Clients configured with a custom base URL starting with `http://xquik.com` or `https://www.xquik.com` must use `https://xquik.com/api/v1`. Requests sent to those addresses throw `APIConnectionException` because the client does not follow redirects to another address. The default base URL is not affected.
 - With Guzzle, Symfony `Psr18Client` and `HttplugClient`, and any HTTP client that does not follow redirects on its own, a redirect to another scheme, host, or port sends no second request and throws `APIConnectionException`. An adapter around your own client, such as `php-http/guzzle7-adapter`, still follows redirects according to that client's configuration. On same-address redirects, HTTP 301 and 302 turn only POST into a bodyless GET while PUT, PATCH, and DELETE keep their method and body, HTTP 303 turns every method into a bodyless GET, and HTTP 307 and 308 repeat the request with its body.
 - `credits->redirectTopupCheckout()` returns `null` after a successful call as in 0.15.0. Use `credits->raw->redirectTopupCheckout()` to read the HTTP 303 response and its `Location` header. With Guzzle or Symfony, that replaces the final page response from 0.15.0.
