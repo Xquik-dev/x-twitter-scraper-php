@@ -197,6 +197,30 @@ final class BaseClientTest extends TestCase
     }
 
     #[Test]
+    public function testServerRetryHeaderDecidesWithinMaxRetries(): void
+    {
+        $options = $this->options()->withMaxRetries(1);
+        $client = $this->client($options);
+
+        foreach ([
+            [503, 'false', 0, false],
+            [503, 'False', 0, false],
+            [429, 'false', 0, false],
+            [503, 'true', 0, true],
+            [400, 'true', 0, true],
+            [503, 'later', 0, true],
+            [400, 'later', 0, false],
+            [503, 'true', 1, false],
+        ] as [$status, $header, $retryCount, $expected]) {
+            $this->assertSame(
+                $expected,
+                $client->inspectShouldRetry($options, $retryCount, $this->response($status, ['x-should-retry' => $header])),
+                "HTTP {$status}, x-should-retry {$header}, retry {$retryCount}",
+            );
+        }
+    }
+
+    #[Test]
     public function testRetryDelaySupportsSecondsDatesBackoffJitterAndCap(): void
     {
         $options = $this->options()
