@@ -1,4 +1,4 @@
-release 0.15.0
+release 0.16.0
 Client::__construct(?string $apiKey = ..., ?string $bearerToken = ..., ?string $baseUrl = ..., RequestOptions|array|null $requestOptions = ...)
 ServiceContracts\AccountContract::retrieve(RequestOptions|array|null $requestOptions = ...)
 ServiceContracts\AccountContract::setXUsername(string $username, RequestOptions|array|null $requestOptions = ...)
@@ -36,7 +36,7 @@ ServiceContracts\DrawsRawContract::export(string $id, Draws\DrawExportParams|arr
 ServiceContracts\DrawsRawContract::list(Draws\DrawListParams|array $params, RequestOptions|array|null $requestOptions = ...)
 ServiceContracts\DrawsRawContract::retrieve(string $id, RequestOptions|array|null $requestOptions = ...)
 ServiceContracts\DrawsRawContract::run(Draws\DrawRunParams|array $params, RequestOptions|array|null $requestOptions = ...)
-ServiceContracts\EventsContract::list(?string $cursor = ..., EventType|string|null $eventType = ..., ?string $keywordMonitorID = ..., int $limit = ..., ?string $monitorID = ..., RequestOptions|array|null $requestOptions = ..., ?string $postMonitorID = ...)
+ServiceContracts\EventsContract::list(?string $cursor = ..., EventType|PostEventType|string|null $eventType = ..., ?string $keywordMonitorID = ..., int $limit = ..., ?string $monitorID = ..., RequestOptions|array|null $requestOptions = ..., ?string $postMonitorID = ...)
 ServiceContracts\EventsContract::retrieve(string $id, RequestOptions|array|null $requestOptions = ...)
 ServiceContracts\EventsContract::stream(Events\EventStreamParams\IncludeModel|string|null $include = ..., ?bool $lookBack = ..., RequestOptions|array|null $requestOptions = ...)
 ServiceContracts\EventsRawContract::list(Events\EventListParams|array $params, RequestOptions|array|null $requestOptions = ...)
@@ -459,7 +459,7 @@ Services\DrawsService::run(string $tweetURL, ?int $backupCount = ..., ?int $filt
 Services\EventsRawService::list(Events\EventListParams|array $params, RequestOptions|array|null $requestOptions = ...)
 Services\EventsRawService::retrieve(string $id, RequestOptions|array|null $requestOptions = ...)
 Services\EventsRawService::stream(Events\EventStreamParams|array $params = ..., RequestOptions|array|null $requestOptions = ...)
-Services\EventsService::list(?string $cursor = ..., EventType|string|null $eventType = ..., ?string $keywordMonitorID = ..., int $limit = ..., ?string $monitorID = ..., RequestOptions|array|null $requestOptions = ..., ?string $postMonitorID = ...)
+Services\EventsService::list(?string $cursor = ..., EventType|PostEventType|string|null $eventType = ..., ?string $keywordMonitorID = ..., int $limit = ..., ?string $monitorID = ..., RequestOptions|array|null $requestOptions = ..., ?string $postMonitorID = ...)
 Services\EventsService::retrieve(string $id, RequestOptions|array|null $requestOptions = ...)
 Services\EventsService::stream(Events\EventStreamParams\IncludeModel|string|null $include = ..., ?bool $lookBack = ..., RequestOptions|array|null $requestOptions = ...)
 Services\ExtractionsRawService::cancel(string $id, RequestOptions|array|null $requestOptions = ...)

@@ -35,8 +35,10 @@ The SDK requires PHP 8.1.0 or later.
 Install the [Packagist package `xquik/x-twitter-scraper`](https://packagist.org/packages/xquik/x-twitter-scraper) with Composer.
 
 ```sh
-composer require xquik/x-twitter-scraper:^0.15.0
+composer require xquik/x-twitter-scraper:^0.16.0
 ```
+
+A new minor version can break code, so read the [release notes](https://github.com/Xquik-dev/x-twitter-scraper-php/releases) first, then run `composer require` with the new version because `composer update` alone does not cross to a new minor version.
 
 ## Scrape tweets with the Twitter API PHP client
 
