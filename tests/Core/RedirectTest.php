@@ -86,6 +86,32 @@ final class RedirectTest extends TestCase
         $this->assertSame([], self::$otherServer->takeRequests());
     }
 
+    /**
+     * @return iterable<string,array{\Closure(): ClientInterface,int,string,string}>
+     */
+    public static function redirects(): iterable
+    {
+        $clients = [
+            'Guzzle' => static fn () => new GuzzleClient,
+            'Guzzle with strict redirects' => static fn () => new GuzzleClient(['allow_redirects' => ['strict' => true]]),
+            'Symfony Psr18Client' => static fn () => new SymfonyClient,
+            'Symfony HttplugClient' => static fn () => new SymfonyHttplugClient,
+        ];
+        $requests = [
+            'GET' => ['GET', 'application/json'],
+            'POST' => ['POST', 'application/json'],
+            'streaming GET' => ['GET', 'text/event-stream'],
+        ];
+
+        foreach ($clients as $client => $connect) {
+            foreach ([301, 302, 303, 307, 308] as $status) {
+                foreach ($requests as $request => [$method, $accept]) {
+                    yield "{$client}, HTTP {$status}, {$request}" => [$connect, $status, $method, $accept];
+                }
+            }
+        }
+    }
+
     #[Test]
     public function testTopupCheckoutReturnsItsRedirect(): void
     {
@@ -111,32 +137,6 @@ final class RedirectTest extends TestCase
 
         $this->expectException(APIConnectionException::class);
         $client->credits->redirectTopupCheckout(sessionID: 'cs_fake');
-    }
-
-    /**
-     * @return iterable<string,array{\Closure(): ClientInterface,int,string,string}>
-     */
-    public static function redirects(): iterable
-    {
-        $clients = [
-            'Guzzle' => static fn () => new GuzzleClient,
-            'Guzzle with strict redirects' => static fn () => new GuzzleClient(['allow_redirects' => ['strict' => true]]),
-            'Symfony Psr18Client' => static fn () => new SymfonyClient,
-            'Symfony HttplugClient' => static fn () => new SymfonyHttplugClient,
-        ];
-        $requests = [
-            'GET' => ['GET', 'application/json'],
-            'POST' => ['POST', 'application/json'],
-            'streaming GET' => ['GET', 'text/event-stream'],
-        ];
-
-        foreach ($clients as $client => $connect) {
-            foreach ([301, 302, 303, 307, 308] as $status) {
-                foreach ($requests as $request => [$method, $accept]) {
-                    yield "{$client}, HTTP {$status}, {$request}" => [$connect, $status, $method, $accept];
-                }
-            }
-        }
     }
 
     private function send(ClientInterface $transporter, string $path, string $method, string $accept): void
