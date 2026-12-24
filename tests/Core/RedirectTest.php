@@ -112,6 +112,33 @@ final class RedirectTest extends TestCase
         }
     }
 
+    #[Test]
+    public function testTopupCheckoutReturnsItsRedirect(): void
+    {
+        $client = new Client(apiKey: self::API_KEY, baseUrl: self::$server->origin.'/other-origin/303');
+
+        $response = $client->credits->raw->redirectTopupCheckout(['sessionID' => 'cs_fake']);
+
+        $this->assertSame(303, $response->getStatusCode());
+        $this->assertSame(self::$otherServer->origin.'/final?page=2', $response->getHeaderLine('Location'));
+        // @phpstan-ignore-next-line method.alreadyNarrowedType
+        $this->assertNull($client->credits->redirectTopupCheckout(sessionID: 'cs_fake'));
+        $this->assertSame([], self::$otherServer->takeRequests());
+    }
+
+    #[Test]
+    public function testTopupCheckoutRejectsAMovedAddress(): void
+    {
+        $client = new Client(
+            apiKey: self::API_KEY,
+            baseUrl: self::$server->origin.'/other-origin/301',
+            requestOptions: ['maxRetries' => 0],
+        );
+
+        $this->expectException(APIConnectionException::class);
+        $client->credits->redirectTopupCheckout(sessionID: 'cs_fake');
+    }
+
     private function send(ClientInterface $transporter, string $path, string $method, string $accept): void
     {
         $client = new Client(

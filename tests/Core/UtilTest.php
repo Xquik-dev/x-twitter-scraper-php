@@ -96,6 +96,21 @@ class UtilTest extends TestCase
     }
 
     #[Test]
+    public function testParsePathKeepsEachValueInItsSegment(): void
+    {
+        $this->assertSame('a/b%2F../%252E%252E', Util::parsePath(['a/%s/%s', 'b/..', '%2E%2E']));
+
+        foreach (['', null, '.', '..'] as $value) {
+            try {
+                $path = Util::parsePath(['a/%s/%s', 'b', $value]);
+                $this->fail("Built {$path}");
+            } catch (\InvalidArgumentException $exception) {
+                $this->assertStringContainsString('Path parameters', $exception->getMessage());
+            }
+        }
+    }
+
+    #[Test]
     public function testMergeBodyHonorsDocumentedOverrides(): void
     {
         $this->assertSame(['base' => 1], Util::mergeBody(['base' => 1], null));
