@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- `compose->create()` now runs 9 steps, with `score` still the default: `compose`, `generate`, `refine`, `score`, `reply`, `quote`, `humanize`, `thread`, and `hooks`. `topic`, `goal`, `tone`, and `draft` are now optional, and existing calls keep working by name or by position. `compose->create()` also accepts `generate`, `candidateCount`, `targetText`, `tweetID`, and `count`. The SDK no longer sends `hasLink` when you leave it out, because the API ignores `hasLink` and marks it deprecated.
+- `compose->create()` adds `ComposeWritingResult` for `reply`, `quote`, `humanize`, `thread`, and `hooks`, and `ComposeGenerationResult` for draft generation on `compose`, `generate`, and `refine`. Both models include `generated`, `drafts`, `creditsCharged`, and `fallbackReason`, and each draft includes `text`, `humanScore`, `detectorScores`, and `voiceGate`. For `humanize`, `ComposeWritingResult` also includes `before` with the scores of the original draft.
+- `webhooks->replay($id, from:, to:, status:, eventTypes:)` sends past events of a webhook again and returns `queued`, the number of deliveries. Choose a window within the last 30 days, with `from` included and `to` excluded. Set `status` to `exhausted`, `delivered`, or `all`, and leave out `eventTypes` to cover every event type.
+- `x->tweets->list()` reads `failedIDs` for posts that did not load and `unprocessedIDs` for posts that your credits did not cover. Neither list costs anything, and you can request those IDs again.
+
 ## 0.16.1 (2026-12-25)
 
 This release stops retries on waits over 60 seconds, follows `x-should-retry`, keeps sub-second retry delays, and fixes JSON exports and event streams.

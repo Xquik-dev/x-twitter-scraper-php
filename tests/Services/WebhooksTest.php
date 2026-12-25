@@ -17,6 +17,7 @@ use XTwitterScraper\Webhooks\WebhookDeactivateResponse;
 use XTwitterScraper\Webhooks\WebhookListDeliveriesResponse;
 use XTwitterScraper\Webhooks\WebhookListResponse;
 use XTwitterScraper\Webhooks\WebhookNewResponse;
+use XTwitterScraper\Webhooks\WebhookReplayResponse;
 use XTwitterScraper\Webhooks\WebhookResumeResponse;
 use XTwitterScraper\Webhooks\WebhookTestResponse;
 
@@ -99,6 +100,20 @@ final class WebhooksTest extends TestCase
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(WebhookListDeliveriesResponse::class, $result);
+    }
+
+    #[Test]
+    public function testReplay(): void
+    {
+        $result = $this->client->webhooks->replay(
+            'id',
+            from: new \DateTimeImmutable('2026-12-20T00:00:00Z'),
+            to: new \DateTimeImmutable('2026-12-21T00:00:00Z'),
+            status: 'all',
+        );
+
+        // @phpstan-ignore-next-line method.alreadyNarrowedType
+        $this->assertInstanceOf(WebhookReplayResponse::class, $result);
     }
 
     #[Test]
