@@ -10,6 +10,7 @@ namespace XTwitterScraper\Compose;
 
 use XTwitterScraper\Compose\ComposeCreateParams\Goal;
 use XTwitterScraper\Compose\ComposeCreateParams\MediaType;
+use XTwitterScraper\Compose\ComposeCreateParams\Step;
 use XTwitterScraper\Core\Attributes\Optional;
 use XTwitterScraper\Core\Attributes\Required;
 use XTwitterScraper\Core\Concerns\SdkModel;
@@ -17,22 +18,27 @@ use XTwitterScraper\Core\Concerns\SdkParams;
 use XTwitterScraper\Core\Contracts\BaseModel;
 
 /**
- * Run one step of Xquik's three-step writing workflow. Compose returns questions, editorial rules, and source-specific Radar recommendations. Refine returns goal-specific guidance. Score applies deterministic text checks. It does not predict reach or expose X ranking weights.
+ * Uses xai-org/x-algorithm facts to compose and refine text. The score step checks text. It never predicts reach or engagement. Use reply or quote with targetText or a saved tweetId. Compose checks your gallery & monitor events first and never fetches from X. Use humanize to rewrite a draft. Use thread for 2 to 7 posts or hooks for 3 to 5 openings. Set generate to true on compose or refine to request drafts. Otherwise they return free guidance. Each post must pass the voice check. It must also score at least 55 of 100 on all 3 detectors & combined. Compose, generate & refine drop failing drafts and return the rest. Reply, quote, humanize, thread and hooks return every post or none. A request costs 1 credit if you receive any drafts. If no draft passes or the service fails, drafts is empty & free.
  *
  * @see XTwitterScraper\Services\ComposeService::create()
  *
  * @phpstan-type ComposeCreateParamsShape = array{
- *   step: 'score',
- *   topic: string,
- *   goal: Goal|value-of<Goal>,
+ *   step: Step|value-of<Step>,
+ *   topic?: string|null,
+ *   goal?: Goal|value-of<Goal>|null,
  *   styleUsername?: string|null,
- *   tone: string,
+ *   tone?: string|null,
  *   additionalContext?: string|null,
  *   callToAction?: string|null,
  *   mediaType?: null|MediaType|value-of<MediaType>,
- *   draft: string,
+ *   draft?: string|null,
  *   hasLink?: bool|null,
  *   hasMedia?: bool|null,
+ *   generate?: bool|null,
+ *   candidateCount?: int|null,
+ *   targetText?: string|null,
+ *   tweetID?: string|null,
+ *   count?: int|null,
  * }
  */
 final class ComposeCreateParams implements BaseModel
@@ -41,23 +47,27 @@ final class ComposeCreateParams implements BaseModel
     use SdkModel;
     use SdkParams;
 
-    /** @var 'score' $step */
-    #[Required]
+    /**
+     * Choose the step to run: `compose`, `generate`, `refine`, `score`, `reply`, `quote`, `humanize`, `thread`, or `hooks`. The default is `score`.
+     *
+     * @var value-of<Step> $step
+     */
+    #[Required(enum: Step::class)]
     public string $step = 'score';
 
     /**
-     * Subject for the post.
+     * Send the subject for the post. The `compose`, `generate`, `refine`, `thread`, and `hooks` steps require `topic`.
      */
-    #[Required]
-    public string $topic;
+    #[Optional]
+    public ?string $topic;
 
     /**
-     * Editorial goal for the guidance.
+     * Set the editorial goal for the guidance. The `refine` step requires `goal`.
      *
-     * @var value-of<Goal> $goal
+     * @var value-of<Goal>|null $goal
      */
-    #[Required(enum: Goal::class)]
-    public string $goal;
+    #[Optional(enum: Goal::class)]
+    public ?string $goal;
 
     /**
      * Username from a style analysis saved to this account.
@@ -66,10 +76,10 @@ final class ComposeCreateParams implements BaseModel
     public ?string $styleUsername;
 
     /**
-     * Requested writing tone.
+     * Specify the tone for the post. The `refine` step requires `tone`.
      */
-    #[Required]
-    public string $tone;
+    #[Optional]
+    public ?string $tone;
 
     /**
      * Audience, constraints, sources, or other writing context.
@@ -92,13 +102,13 @@ final class ComposeCreateParams implements BaseModel
     public ?string $mediaType;
 
     /**
-     * Full post text for deterministic editorial checks.
+     * Send the full post text. The `score` and `humanize` steps require `draft`.
      */
-    #[Required]
-    public string $draft;
+    #[Optional]
+    public ?string $draft;
 
     /**
-     * True when a separate link card is attached.
+     * @deprecated Accepted for backward compatibility. No guidance uses it.
      */
     #[Optional]
     public ?bool $hasLink;
@@ -112,23 +122,35 @@ final class ComposeCreateParams implements BaseModel
     public ?bool $hasMedia;
 
     /**
-     * `new ComposeCreateParams()` is missing required properties by the API.
-     *
-     * To enforce required parameters use
-     * ```
-     * ComposeCreateParams::with(topic: ..., goal: ..., tone: ..., draft: ...)
-     * ```
-     *
-     * Otherwise ensure the following setters are called
-     *
-     * ```
-     * (new ComposeCreateParams)
-     *   ->withTopic(...)
-     *   ->withGoal(...)
-     *   ->withTone(...)
-     *   ->withDraft(...)
-     * ```
+     * With `compose` or `refine`, pass `true` to ask for drafts, or pass `false` or omit `generate` for free guidance. The `generate` step always asks for drafts.
      */
+    #[Optional]
+    public ?bool $generate;
+
+    /**
+     * Set the maximum number of drafts that `compose`, `generate`, and `refine` return, from 1 to 8, with an API default of 4. The API leaves out drafts that fail a check.
+     */
+    #[Optional]
+    public ?int $candidateCount;
+
+    /**
+     * Send the text of the post to answer or quote, up to 1,000 characters. The `reply` and `quote` steps require `targetText` or `tweetID`, not both.
+     */
+    #[Optional]
+    public ?string $targetText;
+
+    /**
+     * Pass the ID of a post in your gallery or monitor events for `reply` or `quote`, and omit `targetText`. For other posts, send the text in `targetText`.
+     */
+    #[Optional('tweetId')]
+    public ?string $tweetID;
+
+    /**
+     * Request 2 to 7 posts for `thread`, or 3 to 5 openings for `hooks`. The API default is 3 for both.
+     */
+    #[Optional]
+    public ?int $count;
+
     public function __construct()
     {
         $this->initialize();
@@ -139,42 +161,56 @@ final class ComposeCreateParams implements BaseModel
      *
      * You must use named parameters to construct any parameters with a default value.
      *
-     * @param Goal|value-of<Goal> $goal
+     * @param Goal|value-of<Goal>|null $goal
      * @param MediaType|value-of<MediaType>|null $mediaType
+     * @param Step|value-of<Step>|null $step
      */
     public static function with(
-        string $topic,
-        Goal|string $goal,
-        string $tone,
-        string $draft,
+        ?string $topic = null,
+        Goal|string|null $goal = null,
+        ?string $tone = null,
+        ?string $draft = null,
         ?string $styleUsername = null,
         ?string $additionalContext = null,
         ?string $callToAction = null,
         MediaType|string|null $mediaType = null,
         ?bool $hasLink = null,
         ?bool $hasMedia = null,
+        ?bool $generate = null,
+        ?int $candidateCount = null,
+        ?string $targetText = null,
+        ?string $tweetID = null,
+        ?int $count = null,
+        Step|string|null $step = null,
     ): self {
         $self = new self;
 
-        $self['topic'] = $topic;
-        $self['goal'] = $goal;
-        $self['tone'] = $tone;
-        $self['draft'] = $draft;
-
+        null !== $topic && $self['topic'] = $topic;
+        null !== $goal && $self['goal'] = $goal;
+        null !== $tone && $self['tone'] = $tone;
+        null !== $draft && $self['draft'] = $draft;
         null !== $styleUsername && $self['styleUsername'] = $styleUsername;
         null !== $additionalContext && $self['additionalContext'] = $additionalContext;
         null !== $callToAction && $self['callToAction'] = $callToAction;
         null !== $mediaType && $self['mediaType'] = $mediaType;
         null !== $hasLink && $self['hasLink'] = $hasLink;
         null !== $hasMedia && $self['hasMedia'] = $hasMedia;
+        null !== $generate && $self['generate'] = $generate;
+        null !== $candidateCount && $self['candidateCount'] = $candidateCount;
+        null !== $targetText && $self['targetText'] = $targetText;
+        null !== $tweetID && $self['tweetID'] = $tweetID;
+        null !== $count && $self['count'] = $count;
+        null !== $step && $self['step'] = $step;
 
         return $self;
     }
 
     /**
-     * @param 'score' $step
+     * Choose the step to run: `compose`, `generate`, `refine`, `score`, `reply`, `quote`, `humanize`, `thread`, or `hooks`. The default is `score`.
+     *
+     * @param Step|value-of<Step> $step
      */
-    public function withStep(string $step): self
+    public function withStep(Step|string $step): self
     {
         $self = clone $this;
         $self['step'] = $step;
@@ -183,7 +219,7 @@ final class ComposeCreateParams implements BaseModel
     }
 
     /**
-     * Subject for the post.
+     * Send the subject for the post. The `compose`, `generate`, `refine`, `thread`, and `hooks` steps require `topic`.
      */
     public function withTopic(string $topic): self
     {
@@ -194,7 +230,7 @@ final class ComposeCreateParams implements BaseModel
     }
 
     /**
-     * Editorial goal for the guidance.
+     * Set the editorial goal for the guidance. The `refine` step requires `goal`.
      *
      * @param Goal|value-of<Goal> $goal
      */
@@ -218,7 +254,7 @@ final class ComposeCreateParams implements BaseModel
     }
 
     /**
-     * Requested writing tone.
+     * Specify the tone for the post. The `refine` step requires `tone`.
      */
     public function withTone(string $tone): self
     {
@@ -264,7 +300,7 @@ final class ComposeCreateParams implements BaseModel
     }
 
     /**
-     * Full post text for deterministic editorial checks.
+     * Send the full post text. The `score` and `humanize` steps require `draft`.
      */
     public function withDraft(string $draft): self
     {
@@ -275,7 +311,7 @@ final class ComposeCreateParams implements BaseModel
     }
 
     /**
-     * True when a separate link card is attached.
+     * Accepted for backward compatibility. No guidance uses it.
      */
     public function withHasLink(bool $hasLink): self
     {
@@ -292,6 +328,61 @@ final class ComposeCreateParams implements BaseModel
     {
         $self = clone $this;
         $self['hasMedia'] = $hasMedia;
+
+        return $self;
+    }
+
+    /**
+     * With `compose` or `refine`, pass `true` to ask for drafts, or pass `false` or omit `generate` for free guidance. The `generate` step always asks for drafts.
+     */
+    public function withGenerate(bool $generate): self
+    {
+        $self = clone $this;
+        $self['generate'] = $generate;
+
+        return $self;
+    }
+
+    /**
+     * Set the maximum number of drafts that `compose`, `generate`, and `refine` return, from 1 to 8, with an API default of 4. The API leaves out drafts that fail a check.
+     */
+    public function withCandidateCount(int $candidateCount): self
+    {
+        $self = clone $this;
+        $self['candidateCount'] = $candidateCount;
+
+        return $self;
+    }
+
+    /**
+     * Send the text of the post to answer or quote, up to 1,000 characters. The `reply` and `quote` steps require `targetText` or `tweetID`, not both.
+     */
+    public function withTargetText(string $targetText): self
+    {
+        $self = clone $this;
+        $self['targetText'] = $targetText;
+
+        return $self;
+    }
+
+    /**
+     * Pass the ID of a post in your gallery or monitor events for `reply` or `quote`, and omit `targetText`. For other posts, send the text in `targetText`.
+     */
+    public function withTweetID(string $tweetID): self
+    {
+        $self = clone $this;
+        $self['tweetID'] = $tweetID;
+
+        return $self;
+    }
+
+    /**
+     * Request 2 to 7 posts for `thread`, or 3 to 5 openings for `hooks`. The API default is 3 for both.
+     */
+    public function withCount(int $count): self
+    {
+        $self = clone $this;
+        $self['count'] = $count;
 
         return $self;
     }

@@ -18,6 +18,8 @@ use XTwitterScraper\Webhooks\WebhookDeactivateResponse;
 use XTwitterScraper\Webhooks\WebhookListDeliveriesResponse;
 use XTwitterScraper\Webhooks\WebhookListResponse;
 use XTwitterScraper\Webhooks\WebhookNewResponse;
+use XTwitterScraper\Webhooks\WebhookReplayParams\Status;
+use XTwitterScraper\Webhooks\WebhookReplayResponse;
 use XTwitterScraper\Webhooks\WebhookResumeResponse;
 use XTwitterScraper\Webhooks\WebhookTestResponse;
 
@@ -141,4 +143,23 @@ interface WebhooksContract
         ?array $eventTypes = null,
         RequestOptions|array|null $requestOptions = null,
     ): WebhookCreateTelegramLinkResponse;
+
+    /**
+     * @api
+     *
+     * @param string $id resource ID returned by the matching create or list endpoint
+     * @param Status|value-of<Status> $status
+     * @param list<EventType|PostEventType|value-of<EventType>|value-of<PostEventType>>|null $eventTypes event types to deliver, from account, keyword & post monitors
+     * @param RequestOpts|null $requestOptions
+     *
+     * @throws APIException
+     */
+    public function replay(
+        string $id,
+        \DateTimeInterface $from,
+        \DateTimeInterface $to,
+        Status|string $status,
+        ?array $eventTypes = null,
+        RequestOptions|array|null $requestOptions = null,
+    ): WebhookReplayResponse;
 }

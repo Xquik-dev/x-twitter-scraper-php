@@ -21,6 +21,8 @@ use XTwitterScraper\Webhooks\WebhookListDeliveriesResponse;
 use XTwitterScraper\Webhooks\WebhookListParams;
 use XTwitterScraper\Webhooks\WebhookListResponse;
 use XTwitterScraper\Webhooks\WebhookNewResponse;
+use XTwitterScraper\Webhooks\WebhookReplayParams;
+use XTwitterScraper\Webhooks\WebhookReplayResponse;
 use XTwitterScraper\Webhooks\WebhookResumeResponse;
 use XTwitterScraper\Webhooks\WebhookTestResponse;
 use XTwitterScraper\Webhooks\WebhookUpdateParams;
@@ -151,6 +153,23 @@ interface WebhooksRawContract
      */
     public function createTelegramLink(
         array|WebhookCreateTelegramLinkParams $params = [],
+        RequestOptions|array|null $requestOptions = null,
+    ): BaseResponse;
+
+    /**
+     * @api
+     *
+     * @param string $id resource ID returned by the matching create or list endpoint
+     * @param array<string,mixed>|WebhookReplayParams $params
+     * @param RequestOpts|null $requestOptions
+     *
+     * @return BaseResponse<WebhookReplayResponse>
+     *
+     * @throws APIException
+     */
+    public function replay(
+        string $id,
+        array|WebhookReplayParams $params,
         RequestOptions|array|null $requestOptions = null,
     ): BaseResponse;
 }

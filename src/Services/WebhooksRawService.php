@@ -25,6 +25,9 @@ use XTwitterScraper\Webhooks\WebhookListDeliveriesResponse;
 use XTwitterScraper\Webhooks\WebhookListParams;
 use XTwitterScraper\Webhooks\WebhookListResponse;
 use XTwitterScraper\Webhooks\WebhookNewResponse;
+use XTwitterScraper\Webhooks\WebhookReplayParams;
+use XTwitterScraper\Webhooks\WebhookReplayParams\Status;
+use XTwitterScraper\Webhooks\WebhookReplayResponse;
 use XTwitterScraper\Webhooks\WebhookResumeResponse;
 use XTwitterScraper\Webhooks\WebhookTestResponse;
 use XTwitterScraper\Webhooks\WebhookUpdateParams;
@@ -279,6 +282,44 @@ final class WebhooksRawService implements WebhooksRawContract
             body: (object) $parsed,
             options: $options,
             convert: WebhookCreateTelegramLinkResponse::class,
+        );
+    }
+
+    /**
+     * @api
+     *
+     * Replay events for an active signed HTTPS webhook. Choose a window within the last 30 days. Xquik matches the original `occurredAt` time, including `from` and excluding `to`. Choose `exhausted` for deliveries that ended without success. Choose `delivered` for accepted deliveries or `all` for both. Omit `eventTypes` to include every type. Pending deliveries and scheduled retries stay unchanged. Replays use the same delivery ID and restart its attempt count. Xquik sends them oldest first at the usual rate. The signed body includes `replay: true` and the original `occurredAt`, even on retries. Check this marker before repeating an action. Replay does not extend the event's 30 days.
+     *
+     * @param string $id resource ID returned by the matching create or list endpoint
+     * @param array{
+     *   from: \DateTimeInterface,
+     *   to: \DateTimeInterface,
+     *   status: Status|value-of<Status>,
+     *   eventTypes?: list<EventType|PostEventType|value-of<EventType>|value-of<PostEventType>>,
+     * }|WebhookReplayParams $params
+     * @param RequestOpts|null $requestOptions
+     *
+     * @return BaseResponse<WebhookReplayResponse>
+     *
+     * @throws APIException
+     */
+    public function replay(
+        string $id,
+        array|WebhookReplayParams $params,
+        RequestOptions|array|null $requestOptions = null,
+    ): BaseResponse {
+        [$parsed, $options] = WebhookReplayParams::parseRequest(
+            $params,
+            $requestOptions,
+        );
+
+        // @phpstan-ignore-next-line return.type
+        return $this->client->request(
+            method: 'post',
+            path: ['webhooks/%1$s/replay', $id],
+            body: (object) $parsed,
+            options: $options,
+            convert: WebhookReplayResponse::class,
         );
     }
 }
