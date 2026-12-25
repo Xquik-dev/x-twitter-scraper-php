@@ -39,6 +39,9 @@ use XTwitterScraper\RequestOptions;
  */
 final class InspectableClient extends BaseClient
 {
+    /** @var list<float>|null */
+    public ?array $pauses = null;
+
     /**
      * @param string|list<mixed> $path
      * @param array<string,mixed> $query
@@ -92,6 +95,15 @@ final class InspectableClient extends BaseClient
         int $redirectCount = 0,
     ): ResponseInterface {
         return $this->sendRequest($options, $request, $body, $retryCount, $redirectCount);
+    }
+
+    protected function pause(float $seconds): void
+    {
+        if (null === $this->pauses) {
+            parent::pause($seconds);
+        } else {
+            $this->pauses[] = $seconds;
+        }
     }
 }
 
@@ -483,6 +495,77 @@ final class BaseClientTest extends TestCase
         $client = $this->client($options);
         $this->assertSame(200, $client->inspectSend($options, $request)->getStatusCode());
         $this->assertCount(2, $transport->getRequests());
+    }
+
+    /**
+     * @param array<string,string> $headers
+     */
+    #[Test]
+    #[DataProvider('refusedWaits')]
+    public function testRefusedWaitRaisesTheExceptionAtOnce(int $status, array $headers): void
+    {
+        $transport = new MockClient;
+        $transport->setDefaultResponse($this->response($status, $headers));
+        $client = $this->client($this->options($transport));
+        $client->pauses = [];
+
+        try {
+            $client->request('GET', '/items');
+            $this->fail('The request must raise an exception.');
+        } catch (APIStatusException $exception) {
+            $this->assertSame($status, $exception->status);
+            $this->assertSame($headers['retry-after'], $exception->response?->getHeaderLine('retry-after'));
+        }
+
+        $this->assertCount(1, $transport->getRequests());
+        $this->assertSame([], $client->pauses);
+    }
+
+    /**
+     * @return iterable<string,array{int,array<string,string>}>
+     */
+    public static function refusedWaits(): iterable
+    {
+        yield 'header says no, long wait' => [429, ['x-should-retry' => 'false', 'retry-after' => '600']];
+
+        yield 'header says no, short wait' => [503, ['x-should-retry' => 'false', 'retry-after' => '2']];
+
+        yield 'no header, long wait' => [429, ['retry-after' => '600']];
+
+        yield 'no header, 1 second too long' => [503, ['retry-after' => '61']];
+
+        yield 'no header, long wait as a date' => [429, ['retry-after' => gmdate('D, d M Y H:i:s \G\M\T', time() + 600)]];
+
+        yield 'header says yes, long wait' => [503, ['x-should-retry' => 'true', 'retry-after' => '600']];
+    }
+
+    #[Test]
+    public function testAcceptedWaitIsSleptThroughBeforeEachRetry(): void
+    {
+        $transport = new MockClient;
+        $transport->addResponse($this->response(429, ['x-should-retry' => 'true', 'retry-after' => '60']));
+        $transport->addResponse($this->response(503, ['retry-after' => '1.5']));
+        $transport->addResponse($this->response(200, ['Content-Type' => 'application/json'], '{"ok":true}'));
+        $client = $this->client($this->options($transport));
+        $client->pauses = [];
+
+        $client->request('GET', '/items');
+
+        $this->assertCount(3, $transport->getRequests());
+        $this->assertSame([60.0, 1.5], $client->pauses);
+    }
+
+    #[Test]
+    public function testPauseKeepsFractionsOfASecond(): void
+    {
+        $transport = new MockClient;
+        $transport->addResponse($this->response(503, ['retry-after' => '0.2']));
+        $transport->addResponse($this->response(200, ['Content-Type' => 'application/json'], '{"ok":true}'));
+        $started = hrtime(true);
+
+        $this->client($this->options($transport))->request('GET', '/items');
+
+        $this->assertGreaterThanOrEqual(0.2, (hrtime(true) - $started) / 10 ** 9);
     }
 
     #[Test]

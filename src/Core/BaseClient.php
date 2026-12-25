@@ -37,6 +37,9 @@ use XTwitterScraper\RequestOptions;
  */
 abstract class BaseClient
 {
+    /** A longer wait named by the server raises the exception at once. */
+    private const MAX_RETRY_AFTER = 60.0;
+
     protected UriInterface $baseUrl;
 
     private bool $followSeeOther = true;
@@ -263,6 +266,10 @@ abstract class BaseClient
             return false;
         }
 
+        if (($this->retryAfter($rsp) ?? 0.0) > self::MAX_RETRY_AFTER) {
+            return false;
+        }
+
         $asked = strtolower($rsp?->getHeaderLine('x-should-retry') ?? '');
         if ('true' === $asked || 'false' === $asked) {
             return 'true' === $asked;
@@ -284,18 +291,9 @@ abstract class BaseClient
         int $retryCount,
         ?ResponseInterface $rsp
     ): float {
-        if (!empty($header = $rsp?->getHeaderLine('retry-after'))) {
-            if (is_numeric($header)) {
-                return floatval($header);
-            }
-
-            try {
-                $date = new \DateTimeImmutable($header);
-                $span = $date->getTimestamp() - time();
-
-                return max(0.0, $span);
-            } catch (\Exception) {
-            }
+        $named = $this->retryAfter($rsp);
+        if (null !== $named) {
+            return $named;
         }
 
         $scale = 2 ** $retryCount;
@@ -313,6 +311,12 @@ abstract class BaseClient
         $rsp = method_exists($exception, 'getResponse') ? $exception->getResponse() : null;
 
         return $rsp instanceof ResponseInterface && $rsp->getStatusCode() >= 400 ? $rsp : null;
+    }
+
+    protected function pause(float $seconds): void
+    {
+        $floor = floor($seconds);
+        time_nanosleep((int) $floor, nanoseconds: (int) (($seconds - $floor) * 10 ** 9));
     }
 
     /**
@@ -372,13 +376,30 @@ abstract class BaseClient
                 throw $exn;
             }
 
-            $seconds = $this->retryDelay($opts, retryCount: $retryCount, rsp: $rsp);
-            $floor = floor($seconds);
-            time_nanosleep((int) $floor, nanoseconds: (int) ($seconds - $floor) * 10 ** 9);
+            $this->pause($this->retryDelay($opts, retryCount: $retryCount, rsp: $rsp));
 
             return $this->sendRequest($opts, req: $req, data: $data, retryCount: ++$retryCount, redirectCount: $redirectCount);
         }
 
         return $rsp;
+    }
+
+    private function retryAfter(?ResponseInterface $rsp): ?float
+    {
+        if (empty($header = $rsp?->getHeaderLine('retry-after'))) {
+            return null;
+        }
+
+        if (is_numeric($header)) {
+            return floatval($header);
+        }
+
+        try {
+            $date = new \DateTimeImmutable($header);
+
+            return max(0.0, $date->getTimestamp() - time());
+        } catch (\Exception) {
+            return null;
+        }
     }
 }
