@@ -10,10 +10,12 @@ namespace Tests\Core;
 
 use Http\Discovery\Psr17FactoryDiscovery;
 use Http\Mock\Client as MockClient;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
+use XTwitterScraper\Client;
 use XTwitterScraper\Core\BaseClient;
 use XTwitterScraper\Core\Contracts\BasePage;
 use XTwitterScraper\Core\Contracts\BaseStream;
@@ -149,6 +151,69 @@ final class RawResponseTest extends TestCase
         $this->assertSame([1, 2], $page->parsedBody);
         $this->assertSame([1, 2], $page->getItems());
         $this->assertFalse($page->hasNextPage());
+    }
+
+    /**
+     * @param \Closure(Client): string $call
+     */
+    #[Test]
+    #[DataProvider('stringAnswers')]
+    public function testStringAnswerKeepsTheBodyAsItCame(\Closure $call, string $contentType, string $body): void
+    {
+        $transport = new MockClient;
+        $transport->addResponse(
+            Psr17FactoryDiscovery::findResponseFactory()->createResponse(200)
+                ->withHeader('Content-Type', $contentType)
+                ->withBody(Psr17FactoryDiscovery::findStreamFactory()->createStream($body)),
+        );
+        $client = new Client(
+            apiKey: 'My API Key',
+            baseUrl: 'https://example.test',
+            requestOptions: ['transporter' => $transport],
+        );
+
+        $this->assertSame($body, $call($client));
+    }
+
+    /**
+     * @return iterable<string,array{\Closure(Client): string,string,string}>
+     */
+    public static function stringAnswers(): iterable
+    {
+        $export = static fn (Client $client): string => $client->extractions->exportResults('42', format: 'json');
+        $json = "[\n  {\"xUsername\": \"nasa\", \"score\": 1.0, \"bio\": \"\\u00e9 / \\/\"}\n]\n";
+
+        yield 'JSON export' => [$export, 'application/json; charset=utf-8', $json];
+
+        yield 'empty JSON export' => [$export, 'application/json; charset=utf-8', '[]'];
+
+        yield 'CSV answer' => [$export, 'text/csv; charset=utf-8', "id,name\n1,\u{e9}\n"];
+
+        yield 'binary answer' => [
+            $export,
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            "PK\x03\x04\x00\xff\r\n",
+        ];
+
+        yield 'JSON draw export' => [
+            static fn (Client $client): string => $client->draws->export('42', format: 'json'),
+            'application/json; charset=utf-8',
+            $json,
+        ];
+
+        yield 'JSON attachment' => [
+            static fn (Client $client): string => $client->support->attachments->download('att_1'),
+            'application/json',
+            $json,
+        ];
+
+        yield 'JSON Lines answer' => [$export, 'application/jsonl', "{\"id\": 1}\n{\"id\": 2}\n"];
+
+        yield 'event stream' => [
+            static fn (Client $client): string => $client->events->stream()->parse(),
+            'text/event-stream',
+            "id: 1\nevent: tweet.new\ndata: {\"id\": 1}\n\n",
+        ];
     }
 
     #[Test]

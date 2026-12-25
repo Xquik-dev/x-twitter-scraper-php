@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.16.1 (2026-12-25)
+
+This release stops retries on waits over 60 seconds, follows `x-should-retry`, keeps sub-second retry delays, and fixes JSON exports and event streams.
+
+- When the server returns a `Retry-After` wait above 60 seconds, the SDK raises the exception immediately instead of sleeping through the wait. The exception type is unchanged, such as `RateLimitException` for HTTP 429, and `$exception->response->getHeaderLine('retry-after')` holds the wait value. Waits of 60 seconds or less still sleep and retry up to `maxRetries` times, which defaults to 2. Code that relied on the SDK to sleep through waits over 60 seconds must now catch the exception and wait itself.
+- The SDK follows the server's `x-should-retry` response header. A `false` value raises the exception immediately, while `true` allows a retry within `maxRetries`. When the header is absent, the HTTP status code decides as before. The other Xquik SDKs already follow this header.
+- Retry delays keep fractions of a second. In 0.16.0, sub-second waits truncated to 0, so the first retry sent immediately instead of waiting up to 0.5 seconds.
+- `$client->extractions->exportResults($id, format: 'json')` and `$client->draws->export($id, format: 'json')` no longer raise a `TypeError` as in earlier versions up to 0.16.0. Both methods now return the JSON text as a `string` exactly as the server sent it, while CSV and other formats stay unchanged. JSON support ticket attachments had the same fault and are fixed too. `$client->events->stream()->parse()` now returns the event stream text instead of `"Array"` for each event.
+
 ## 0.16.0 (2026-12-24)
 
 This release applies client-level retry and timeout options to calls with parameters, adds path parameter validation, and brings event filters, draft timestamps, email challenge fields, and structured error details in line with the live X (Twitter) API. With Guzzle, HTTP 4xx and 5xx responses now throw `APIStatusException` or its subclasses instead of `APIConnectionException`, and the client waits for `Retry-After` on HTTP 429 and 503. On `AccountConnectionChallengeSubmitResponse`, `createdAt`, `health`, `xUserID`, and `xUsername` can now be `null` when a second challenge has no connected account, so callers must check before reading them. `ServiceContracts\EventsContract::list()` also accepts `PostEventType` for `$eventType`, so custom classes implementing that interface, such as test doubles, must accept `PostEventType` too or PHP raises a fatal error when loading the class, while callers that only invoke the SDK are not affected. Custom base URLs starting with `http://xquik.com` or `https://www.xquik.com` must use `https://xquik.com/api/v1`, and callers with a short client `timeout` will now see it enforced on parameterized calls.
