@@ -36,6 +36,8 @@ use XTwitterScraper\PaginatedTweets\Skipped;
  *   searchContext?: SearchContext|array<string,mixed>|null,
  *   skipped?: list<Skipped|array<string,mixed>>|null,
  *   nextStep?: string|null,
+ *   failedIDs?: list<string>|null,
+ *   unprocessedIDs?: list<string>|null,
  * }
  */
 final class PaginatedTweets implements BaseModel
@@ -124,6 +126,22 @@ final class PaginatedTweets implements BaseModel
     public ?string $nextStep;
 
     /**
+     * Requested post IDs that failed to load, in request order. They cost nothing. Retry them. Absent when every post loaded.
+     *
+     * @var list<string>|null $failedIDs
+     */
+    #[Optional('failed_ids', list: 'string')]
+    public ?array $failedIDs;
+
+    /**
+     * Requested post IDs skipped because your credits ran out, in request order. They cost nothing. Retry them after adding credits. Absent when your credits covered every post.
+     *
+     * @var list<string>|null $unprocessedIDs
+     */
+    #[Optional('unprocessed_ids', list: 'string')]
+    public ?array $unprocessedIDs;
+
+    /**
      * `new PaginatedTweets()` is missing required properties by the API.
      *
      * To enforce required parameters use
@@ -156,6 +174,8 @@ final class PaginatedTweets implements BaseModel
      * @param SearchContext|array<string,mixed>|null $searchContext
      * @param list<Skipped|array<string,mixed>>|null $skipped
      * @param CoverageEndReason|value-of<CoverageEndReason>|null $endReason
+     * @param list<string>|null $failedIDs
+     * @param list<string>|null $unprocessedIDs
      */
     public static function with(
         bool $hasNextPage,
@@ -171,7 +191,9 @@ final class PaginatedTweets implements BaseModel
         SearchContext|array|null $searchContext = null,
         ?array $skipped = null,
         CoverageEndReason|string|null $endReason = null,
-        ?string $nextStep = null
+        ?string $nextStep = null,
+        ?array $failedIDs = null,
+        ?array $unprocessedIDs = null
     ): self {
         $self = new self;
 
@@ -199,6 +221,10 @@ final class PaginatedTweets implements BaseModel
         null !== $skipped && $self['skipped'] = $skipped;
 
         null !== $nextStep && $self['nextStep'] = $nextStep;
+
+        null !== $failedIDs && $self['failedIDs'] = $failedIDs;
+
+        null !== $unprocessedIDs && $self['unprocessedIDs'] = $unprocessedIDs;
 
         return $self;
     }
@@ -357,6 +383,32 @@ final class PaginatedTweets implements BaseModel
     {
         $self = clone $this;
         $self['nextStep'] = $nextStep;
+
+        return $self;
+    }
+
+    /**
+     * Requested post IDs that failed to load, in request order. They cost nothing. Retry them. Absent when every post loaded.
+     *
+     * @param list<string>|null $failedIDs
+     */
+    public function withFailedIDs(?array $failedIDs): self
+    {
+        $self = clone $this;
+        $self['failedIDs'] = $failedIDs;
+
+        return $self;
+    }
+
+    /**
+     * Requested post IDs skipped because your credits ran out, in request order. They cost nothing. Retry them after adding credits. Absent when your credits covered every post.
+     *
+     * @param list<string>|null $unprocessedIDs
+     */
+    public function withUnprocessedIDs(?array $unprocessedIDs): self
+    {
+        $self = clone $this;
+        $self['unprocessedIDs'] = $unprocessedIDs;
 
         return $self;
     }
