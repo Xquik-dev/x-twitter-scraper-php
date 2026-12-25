@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.16.1 (2026-12-26)
+## 0.16.1 (2026-12-25)
 
 This release stops retries on waits over 60 seconds, follows `x-should-retry`, keeps sub-second retry delays, and fixes JSON exports and event streams.
 
