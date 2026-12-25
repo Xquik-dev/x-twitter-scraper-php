@@ -313,6 +313,9 @@ abstract class BaseClient
         return $rsp instanceof ResponseInterface && $rsp->getStatusCode() >= 400 ? $rsp : null;
     }
 
+    /**
+     * @internal
+     */
     protected function pause(float $seconds): void
     {
         $floor = floor($seconds);
