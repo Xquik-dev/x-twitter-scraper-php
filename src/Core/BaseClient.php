@@ -37,8 +37,7 @@ use XTwitterScraper\RequestOptions;
  */
 abstract class BaseClient
 {
-    /** A longer wait named by the server raises the exception at once. */
-    private const MAX_RETRY_AFTER = 60.0;
+    private const MAX_RETRY_AFTER_SECONDS = 60.0;
 
     protected UriInterface $baseUrl;
 
@@ -266,7 +265,7 @@ abstract class BaseClient
             return false;
         }
 
-        if (($this->retryAfter($rsp) ?? 0.0) > self::MAX_RETRY_AFTER) {
+        if (($this->retryAfter($rsp) ?? 0.0) > self::MAX_RETRY_AFTER_SECONDS) {
             return false;
         }
 
