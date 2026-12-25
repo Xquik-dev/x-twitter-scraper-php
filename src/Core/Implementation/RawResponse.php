@@ -80,6 +80,9 @@ class RawResponse implements BaseResponse
                     response: $this->response,
                     parsedBody: $this->getDecoded(),
                 );
+            } elseif ('string' === $this->convert && is_null($this->unwrap)) {
+                // @phpstan-ignore-next-line assign.propertyType
+                $this->coercedResponse = (string) $this->response->getBody();
             } else {
                 // @phpstan-ignore-next-line assign.propertyType
                 $this->coercedResponse = Conversion::coerce(
