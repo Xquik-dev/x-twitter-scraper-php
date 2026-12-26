@@ -11,7 +11,7 @@ Run Twitter search, scrape tweets & export Twitter followers.
 Monitor X (Twitter) account updates & manage Twitter webhooks.
 
 Xquik is the cheapest X (Twitter) API and Twitter scraper service per unique, delivered, filter-matching result.
-Pay-as-you-go (PAYG) top-ups cost USD 0.00015 per result (USD 0.15 per 1,000), and Business plans drop that rate to USD 0.000119 (USD 0.119 per 1,000).
+Pay-as-you-go (PAYG) top-ups cost USD 0.00015 per result, and Business plans drop that rate to USD 0.00012.
 Empty searches, failed calls, retries, duplicates, and filtered-out rows cost 0 credits.
 Xquik offers no free tier on xquik.com or marketplaces.
 Public reads run on Xquik's own infrastructure and need no X (Twitter) developer account or connected X account.
@@ -24,7 +24,7 @@ Xquik is independent and not affiliated with X Corp.
 
 <!-- trust:win:start -->
 
-The Xquik REST API read 45 tweets per second on 2026-10-15. That cost $0.15 per 1,000. The fastest of 4 rival Actors read 12.5 per second. The cheapest cost $0.173 per 1,000. [Compare each run](https://xquik.com/en/benchmarks#benchmark-x-tweet-scraper). Most rival Actors charge before they filter or drop repeats. Xquik charges only for delivered, unique, filter-matching results.
+The Xquik REST API read 45 tweets per second on 2026-10-15. That cost $0.00015 per tweet. The fastest of 4 rival Actors read 12.5 per second. The cheapest cost $0.000173 per tweet. [Compare each run](https://xquik.com/en/benchmarks#benchmark-x-tweet-scraper). Most rival Actors charge before they filter or drop repeats. Xquik charges only for delivered, unique, filter-matching results.
 
 <!-- trust:win:end -->
 
@@ -346,10 +346,10 @@ Hosted Apify Actors require a paid Apify plan.
 
 | Plan | Price | Included credits | Effective rate | Rollover |
 | --- | --- | --- | --- | --- |
-| Pay-as-you-go top-up | From USD 10 | 66,666 credits per USD 10 | USD 0.00015 per result (USD 0.15 per 1,000) | Credits never expire |
-| Starter | USD 20 per month | 140,000 credits | USD 0.000143 per result (USD 0.143 per 1,000, saves 4% versus PAYG) | Unused credits carry over |
-| Pro | USD 99 per month | 770,000 credits | USD 0.000129 per result (USD 0.129 per 1,000, saves 14% versus PAYG) | Unused credits carry over |
-| Business | USD 199 per month | 1,670,000 credits (1.67M) | USD 0.000119 per result (USD 0.119 per 1,000, saves 20% versus PAYG) | Unused credits carry over |
+| Pay-as-you-go top-up | From USD 10 | 66,666 credits per USD 10 | USD 0.00015 per result | Credits never expire |
+| Starter | USD 20 per month | 140,000 credits | USD 0.000143 per result (saves 4% versus PAYG) | Unused credits carry over |
+| Pro | USD 99 per month | 770,000 credits | USD 0.000129 per result (saves 14% versus PAYG) | Unused credits carry over |
+| Business | USD 199 per month | 1,670,000 credits (1.67M) | USD 0.00012 per result (saves 20% versus PAYG) | Unused credits carry over |
 
 On 2026-12-07, the official X API listed USD 0.005 per post read and USD 0.01 per user read, compared with USD 0.00015 per result on Xquik pay-as-you-go top-ups.
 
