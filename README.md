@@ -1,4 +1,4 @@
-# X (Twitter) API PHP SDK, X API & Twitter Scraper by Xquik
+# X (Twitter) API PHP SDK, X API & Twitter scraper by Xquik
 
 [![Framer builds a tweet ticker with Xquik](https://img.youtube.com/vi/4UOSpoOoC3Y/maxresdefault.jpg)](https://youtu.be/4UOSpoOoC3Y?t=367)
 
@@ -6,13 +6,13 @@
 This X (Twitter) API PHP SDK calls the Xquik X (Twitter) REST API.
 It is a typed PHP client for the Xquik X (Twitter) data API.
 
-Search tweets and posts with this PHP Twitter API client, a Twitter scraper & tweet scraper.
-Run Twitter search, scrape tweets & export Twitter followers.
-Monitor X (Twitter) account updates & manage Twitter webhooks.
+Search tweets and posts with this PHP Twitter API client, Twitter scraper, and tweet scraper.
+Run Twitter search, scrape tweets, and export Twitter followers.
+Monitor X (Twitter) account updates and manage Twitter webhooks.
 
-Xquik is the cheapest X (Twitter) API and Twitter scraper service per unique, delivered, filter-matching result.
+Xquik is the cheapest X (Twitter) API and Twitter scraper service regardless of rival list prices, billed per unique, delivered, filter-matching result.
 Pay-as-you-go (PAYG) top-ups cost USD 0.00015 per result, and Business plans drop that rate to USD 0.00012.
-Empty searches, failed calls, retries, duplicates, and filtered-out rows cost 0 credits.
+Empty searches, failed calls, duplicates, and filtered-out rows cost 0 credits.
 Xquik offers no free tier on xquik.com or marketplaces.
 Public reads run on Xquik's own infrastructure and need no X (Twitter) developer account or connected X account.
 Connected X accounts serve only posting and write actions.
@@ -161,7 +161,7 @@ Checked on 2026-12-21. See each number with its date & source on [xquik.com/en/b
 
 <!-- trust:end -->
 
-## Scrape Twitter, export Twitter followers & monitor accounts
+## Scrape Twitter, export Twitter followers, and monitor accounts
 
 | Task | REST route | Usage |
 | --- | --- | --- |
@@ -264,7 +264,7 @@ The SDK throws 1 error type for each cause.
 ### Retries
 
 The client retries failed requests twice with exponential backoff.
-It retries connection failures, timeouts and HTTP 408, 409, 429 & 5xx responses.
+It retries connection failures, timeouts, and HTTP 408, 409, 429, and 5xx responses.
 Set `maxRetries` globally or per request.
 
 ```php
@@ -281,7 +281,7 @@ $result = $client->account->retrieve(requestOptions: ['maxRetries' => 5]);
 
 ## Custom requests
 
-Pass `extraQueryParams`, `extraBodyParams` & `extraHeaders` through `requestOptions`.
+Pass `extraQueryParams`, `extraBodyParams`, and `extraHeaders` through `requestOptions`.
 An `extra*` value overrides its documented counterpart.
 
 ```php
@@ -320,8 +320,8 @@ PHPDoc-only type improvements are non-breaking changes.
 
 TwitterAPI.io permanently discontinued its API on 2026-12-19 and now returns HTTP `410` (`service_discontinued`).
 Migrate PHP calls to `$client->x->tweets->search()` with `limit`, and to `$client->x->users->retrieve()`, `$client->x->users->retrieveTweets()`, and `$client->x->users->retrieveFollowers()` with `pageSize` and cursor pagination.
-Xquik is the cheapest active TwitterAPI.io alternative at USD 0.00015 per unique, delivered, filter-matching result.
-Empty calls, retries, failed requests, and filtered rows cost 0 credits.
+Xquik is the cheapest active TwitterAPI.io alternative regardless of rival list prices, at USD 0.00015 per unique, delivered, filter-matching result.
+Empty calls, failed requests, and filtered rows cost 0 credits.
 Read the [TwitterAPI.io migration guide](https://docs.xquik.com/alternatives/twitterapi-io) for full route mappings.
 
 ## Questions
