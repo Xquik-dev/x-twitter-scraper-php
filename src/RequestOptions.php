@@ -82,6 +82,17 @@ final class RequestOptions implements BaseModel
         $this->initialize();
     }
 
+    /** @return array<string,int|float> */
+    public function __debugInfo(): array
+    {
+        return [
+            'timeout' => $this->timeout,
+            'maxRetries' => $this->maxRetries,
+            'initialRetryDelay' => $this->initialRetryDelay,
+            'maxRetryDelay' => $this->maxRetryDelay,
+        ];
+    }
+
     /**
      * @param RequestOpts|null $options
      */
