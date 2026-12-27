@@ -565,6 +565,16 @@ final class ApiCatchUpTest extends TestCase
         $this->assertSame('x.com/nasa', $batch->skipped[0]->entry ?? null);
     }
 
+    #[Test]
+    public function testAPostWithoutATranslationReadsAsNull(): void
+    {
+        $this->respond('application/json', '{"translation":null,"message":"X returned no translation for this post."}');
+
+        $answer = $this->client->x->tweets->translate('1234567890', language: 'en');
+
+        $this->assertSame('null', json_encode($answer->translation));
+    }
+
     private function respond(string $contentType, string $text): void
     {
         $factory = Psr17FactoryDiscovery::findResponseFactory();
