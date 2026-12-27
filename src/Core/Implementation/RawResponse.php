@@ -54,6 +54,12 @@ class RawResponse implements BaseResponse
         private ?string $stream,
     ) {}
 
+    /** @return array{status: int} */
+    public function __debugInfo(): array
+    {
+        return ['status' => $this->getStatusCode()];
+    }
+
     public function getRequest(): RequestInterface
     {
         return $this->request;

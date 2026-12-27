@@ -24,4 +24,10 @@ class APIException extends XTwitterScraperException
     ) {
         parent::__construct(message: $message, previous: $previous);
     }
+
+    /** @return array{status: int|null} */
+    public function __debugInfo(): array
+    {
+        return ['status' => $this->status];
+    }
 }

@@ -58,6 +58,12 @@ abstract class BaseClient
         $this->baseUrl = $this->options->uriFactory->createUri($baseUrl);
     }
 
+    /** @return array<string,int|float> */
+    public function __debugInfo(): array
+    {
+        return $this->options->__debugInfo();
+    }
+
     /**
      * Returns a copy of the client whose requests end with an HTTP 303 response.
      *
@@ -112,8 +118,13 @@ abstract class BaseClient
         assert(!is_null($opts->requestFactory));
 
         $request = $opts->requestFactory->createRequest($method, uri: $uri);
+        $destination = $request->getUri();
+        $this->assertRequestUri($destination);
         $request = Util::withSetHeaders($request, headers: $headers);
         $request = $this->transformRequest($request);
+        if ($request->getUri() !== $destination) {
+            $this->assertRequestUri($request->getUri());
+        }
 
         // @phpstan-ignore-next-line argument.type
         $rsp = $this->sendRequest($opts, req: $request, data: $data, redirectCount: 0, retryCount: 0);
@@ -350,7 +361,7 @@ abstract class BaseClient
             if ($transporter instanceof StreamingHttpClient) {
                 $rsp = $transporter->sendRequest($req, timeout: $opts->timeout);
             } elseif (is_a($transporter, '\GuzzleHttp\Client')) {
-                $rsp = $transporter->send($req, ['allow_redirects' => false, 'http_errors' => false, 'timeout' => $opts->timeout]);
+                $rsp = $transporter->send($req, ['allow_redirects' => false, 'http_errors' => false, 'debug' => false, 'timeout' => $opts->timeout]);
             } else {
                 $rsp = Util::withoutRedirects($transporter)->sendRequest($req);
             }
@@ -384,6 +395,18 @@ abstract class BaseClient
         }
 
         return $rsp;
+    }
+
+    private function assertRequestUri(UriInterface $uri): void
+    {
+        if (!in_array(strtolower($uri->getScheme()), ['http', 'https'], true)
+            || '' === $uri->getHost()
+            || 0 === $uri->getPort()
+            || '' !== $uri->getUserInfo()
+            || !$this->sameOrigin($this->baseUrl, $uri)
+        ) {
+            throw new \InvalidArgumentException(Util::INVALID_REQUEST_URI);
+        }
     }
 
     private function retryAfter(?ResponseInterface $rsp): ?float

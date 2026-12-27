@@ -25,6 +25,8 @@ final class Util
 {
     public const BUF_SIZE = 8192;
 
+    public const INVALID_REQUEST_URI = 'Request URI must match the configured base URL origin and must not include userinfo or malformed references.';
+
     public const JSON_ENCODE_FLAGS = JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE;
 
     public const JSON_CONTENT_TYPE = '/^application\/(?:[^;+\s]+\+)?json(?!l)(?:\s*;|$)/i';
@@ -267,21 +269,24 @@ final class Util
         array $query = []
     ): UriInterface {
         $parsed = parse_url($path);
-        if ($scheme = $parsed['scheme'] ?? null) {
-            $base = $base->withScheme($scheme);
+        if (false === $parsed
+            || (isset($parsed['scheme']) && !isset($parsed['host']))
+            || '' === ($parsed['user'] ?? null)
+            || preg_match('/[\x00-\x1F\x5C\x7F]/', $path)
+        ) {
+            throw new \InvalidArgumentException(self::INVALID_REQUEST_URI);
         }
-        if ($host = $parsed['host'] ?? null) {
-            $base = $base->withHost($host);
+        if (isset($parsed['scheme'])) {
+            $base = $base->withScheme($parsed['scheme']);
         }
-        if ($port = $parsed['port'] ?? null) {
-            $base = $base->withPort($port);
+        if (isset($parsed['host'])) {
+            $base = $base->withHost($parsed['host'])->withPort($parsed['port'] ?? null);
         }
-        $user = $parsed['user'] ?? null;
-        $pass = $parsed['pass'] ?? null;
-        if ($user || $pass) {
-            $base = $base->withUserInfo($user ?? '', $pass ?? null);
+        if (isset($parsed['user'])) {
+            $base = $base->withUserInfo($parsed['user'], $parsed['pass'] ?? null);
         }
-        if ($path = $parsed['path'] ?? null) {
+        $path = $parsed['path'] ?? '';
+        if ('' !== $path) {
             $base = str_starts_with($path, '/') ? $base->withPath($path) : $base->withPath($base->getPath().'/'.$path);
         }
 

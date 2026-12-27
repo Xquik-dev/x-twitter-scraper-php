@@ -32,7 +32,7 @@ class APIStatusException extends APIException
             $body = null;
         }
         $this->body = $body;
-        $summary = Util::prettyEncodeJson(['status' => $this->status, 'body' => $body]);
+        $summary = Util::prettyEncodeJson(['status' => $this->status, 'body' => null === $body ? null : '[redacted]']);
 
         if ('' != $message) {
             $summary = $message.PHP_EOL.$summary;
