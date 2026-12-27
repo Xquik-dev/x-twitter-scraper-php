@@ -572,7 +572,8 @@ final class ApiCatchUpTest extends TestCase
 
         $answer = $this->client->x->tweets->translate('1234567890', language: 'en');
 
-        $this->assertSame('null', json_encode($answer->translation));
+        $this->assertNull($answer->translation);
+        $this->assertSame('X returned no translation for this post.', $answer->message);
     }
 
     private function respond(string $contentType, string $text): void
