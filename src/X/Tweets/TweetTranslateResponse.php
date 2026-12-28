@@ -8,6 +8,7 @@ declare(strict_types=1);
 
 namespace XTwitterScraper\X\Tweets;
 
+use XTwitterScraper\Core\Attributes\Optional;
 use XTwitterScraper\Core\Attributes\Required;
 use XTwitterScraper\Core\Concerns\SdkModel;
 use XTwitterScraper\Core\Contracts\BaseModel;
@@ -15,7 +16,8 @@ use XTwitterScraper\TweetTranslation;
 
 /**
  * @phpstan-type TweetTranslateResponseShape = array{
- *   translation: TweetTranslation|array<string,mixed>,
+ *   translation: TweetTranslation|array<string,mixed>|null,
+ *   message?: string|null,
  * }
  */
 final class TweetTranslateResponse implements BaseModel
@@ -24,10 +26,16 @@ final class TweetTranslateResponse implements BaseModel
     use SdkModel;
 
     /**
-     * Holds X's translation of 1 tweet into the requested language. `entities` holds the links, mentions, and tags with their offsets in the translated text, and is empty when the text has none.
+     * Null when X has no translation for the post or it is already in the requested language.
      */
     #[Required]
-    public TweetTranslation $translation;
+    public ?TweetTranslation $translation;
+
+    /**
+     * Explains why this post returned a null translation.
+     */
+    #[Optional]
+    public ?string $message;
 
     /**
      * `new TweetTranslateResponse()` is missing required properties by the API.
@@ -53,26 +61,39 @@ final class TweetTranslateResponse implements BaseModel
      *
      * You must use named parameters to construct any parameters with a default value.
      *
-     * @param TweetTranslation|array<string,mixed> $translation
+     * @param TweetTranslation|array<string,mixed>|null $translation
      */
-    public static function with(TweetTranslation|array $translation): self
+    public static function with(TweetTranslation|array|null $translation, ?string $message = null): self
     {
         $self = new self;
 
+        $self['translation'] = $translation;
+
+        null !== $message && $self['message'] = $message;
+
+        return $self;
+    }
+
+    /**
+     * Null when X has no translation for the post or it is already in the requested language.
+     *
+     * @param TweetTranslation|array<string,mixed>|null $translation
+     */
+    public function withTranslation(TweetTranslation|array|null $translation): self
+    {
+        $self = clone $this;
         $self['translation'] = $translation;
 
         return $self;
     }
 
     /**
-     * Holds X's translation of 1 tweet into the requested language. `entities` holds the links, mentions, and tags with their offsets in the translated text, and is empty when the text has none.
-     *
-     * @param TweetTranslation|array<string,mixed> $translation
+     * Explains why this post returned a null translation.
      */
-    public function withTranslation(TweetTranslation|array $translation): self
+    public function withMessage(?string $message): self
     {
         $self = clone $this;
-        $self['translation'] = $translation;
+        $self['message'] = $message;
 
         return $self;
     }
