@@ -40,7 +40,7 @@ final class KeywordsRawService implements KeywordsRawContract
     /**
      * @api
      *
-     * Creates a keyword monitor. Keyword monitors are unlimited. Active monitors check every 1 second and cost 30 credits per hour. Events and webhook deliveries are included. Creation requires available credits for the first hourly charge.
+     * Creates a keyword monitor. Keyword monitors are unlimited. Active monitors check every 1 second and cost 60 credits per hour. Events and webhook deliveries are included. Creation requires available credits for the first hourly charge.
      *
      * @param array{
      *   eventTypes: list<KeywordEventType|EventType|value-of<KeywordEventType>>, query: string

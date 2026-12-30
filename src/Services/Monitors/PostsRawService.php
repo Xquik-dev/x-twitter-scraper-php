@@ -69,7 +69,7 @@ final class PostsRawService implements PostsRawContract
     /**
      * @api
      *
-     * Creates a monitor for 1 X post. It tracks replies, quotes, edits, deletion & 6 metrics, for 30 credits an hour with events & webhook deliveries included. That hourly price is a monitor's only charge. Creation needs the credits of the first hour & reads the post once.
+     * Creates a monitor for 1 X post. It tracks replies, quotes, edits, deletion & 6 metrics, for 40 credits an hour with events & webhook deliveries included. That hourly price is a monitor's only charge. Creation needs the 40 credits of the first hour & reads the post once.
      *
      * @param array<string,mixed>|PostCreateParams $params
      * @param RequestOpts|null $requestOptions

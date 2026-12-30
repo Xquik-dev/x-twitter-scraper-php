@@ -71,7 +71,7 @@ final class PostsService implements PostsContract
     /**
      * @api
      *
-     * Creates a monitor for 1 X post. It tracks replies, quotes, edits, deletion & 6 metrics, for 30 credits an hour with events & webhook deliveries included. That hourly price is a monitor's only charge. Creation needs the credits of the first hour & reads the post once.
+     * Creates a monitor for 1 X post. It tracks replies, quotes, edits, deletion & 6 metrics, for 40 credits an hour with events & webhook deliveries included. That hourly price is a monitor's only charge. Creation needs the 40 credits of the first hour & reads the post once.
      *
      * @param string $post Post link or ID. x.com, twitter.com, mobile & /i/web/status/ links work with any query string.
      * @param string|null $name Your own label for the post monitor. Its events carry it as monitorName.
