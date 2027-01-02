@@ -1,8 +1,13 @@
 # Changelog
 
-## Unreleased
+## 0.17.1 (2027-01-02)
 
-- Enable `Idempotency-Key` generation by default on all non-GET/HEAD/OPTIONS/TRACE requests using a plain 36-character lowercase UUID v4, reused across automatic retries while preserving any caller-supplied key.
+[Compare v0.17.0...v0.17.1](https://github.com/Xquik-dev/x-twitter-scraper-php/compare/v0.17.0...v0.17.1).
+
+This patch release stops retried write requests from sending duplicate actions and updates locked development dependencies.
+
+- Write requests did not send an `Idempotency-Key` header by default, so automatic retries after a network error or timeout could repeat the same write action. Non-GET, non-HEAD, non-OPTIONS, and non-TRACE requests now send a plain 36-character lowercase UUID v4 `Idempotency-Key` header by default and reuse that key across automatic retries. Caller-supplied keys are kept as given.
+- Update locked `php-http` development dependencies and align README documentation with current rate limits and billing details.
 
 ## 0.17.0 (2026-12-28)
 
