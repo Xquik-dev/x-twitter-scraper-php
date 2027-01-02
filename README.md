@@ -1,9 +1,9 @@
-# X (Twitter) API PHP SDK, X API & Twitter scraper by Xquik
+# Twitter API PHP SDK, X API & Twitter scraper by Xquik
 
 [![Framer builds a tweet ticker with Xquik](https://img.youtube.com/vi/4UOSpoOoC3Y/maxresdefault.jpg)](https://youtu.be/4UOSpoOoC3Y?t=367)
 
 [Watch Framer build a tweet ticker with Xquik from 6:07](https://youtu.be/4UOSpoOoC3Y?t=367).
-This X (Twitter) API PHP SDK calls the Xquik X (Twitter) REST API.
+This Twitter API PHP SDK and X API client calls the Xquik REST API.
 It is a typed PHP client for the Xquik X (Twitter) data API.
 
 Search tweets and posts with this PHP Twitter API client, Twitter scraper, and tweet scraper.
