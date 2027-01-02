@@ -23,7 +23,7 @@ use XTwitterScraper\Services\Monitors\KeywordsService;
 use XTwitterScraper\Services\Monitors\PostsService;
 
 /**
- * X account monitoring with 1-second checks.
+ * X account, keyword, and post monitoring.
  *
  * @phpstan-import-type RequestOpts from RequestOptions
  */
@@ -57,7 +57,7 @@ final class MonitorsService implements MonitorsContract
     /**
      * @api
      *
-     * Creates an account monitor. Monitors are unlimited. Active monitors check every 1 second and cost 30 credits per hour. Events and webhook deliveries are included. Creation requires available credits for the first hourly charge and username lookup.
+     * Creates an account monitor. Monitors are unlimited. Active account monitors check every 1 to 3 seconds for accounts that posted within 2 hours and about every 10 seconds for quieter accounts, and cost 40 credits per hour. Events and webhook deliveries are included. Creation requires available credits for the first hourly charge and username lookup.
      *
      * @param list<EventType|value-of<EventType>> $eventTypes array of event types to subscribe to
      * @param string $username X username (without @)
@@ -183,7 +183,7 @@ final class MonitorsService implements MonitorsContract
     /**
      * @api
      *
-     * Creates the monitor if it does not exist, or updates it if it does. Send the same call twice & you still have 1 monitor. A new monitor answers 201 & an update answers 200. Both carry `created`, so you know which one ran. Creating needs the credits of the first hour, then costs 30 credits an hour. A stopped monitor turns back on & counts as created. Updating is free & replaces the event types. It changes the name only when you send one.
+     * Creates the monitor if it does not exist, or updates it if it does. Send the same call twice & you still have 1 monitor. A new monitor answers 201 & an update answers 200. Both carry `created`, so you know which one ran. Creating needs the 40 credits of the first hour, then costs 40 credits an hour. A stopped monitor turns back on & counts as created. Updating is free & replaces the event types. It changes the name only when you send one.
      *
      * @param list<EventType|value-of<EventType>> $eventTypes array of event types to subscribe to
      * @param string|null $name Your label for the monitor. Its events carry it as monitorName. Leave it out to keep the current label, or send null to remove it.
