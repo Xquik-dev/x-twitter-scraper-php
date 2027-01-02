@@ -38,6 +38,7 @@ use XTwitterScraper\PaginatedTweets\Skipped;
  *   nextStep?: string|null,
  *   failedIDs?: list<string>|null,
  *   unprocessedIDs?: list<string>|null,
+ *   complete?: bool|null,
  * }
  */
 final class PaginatedTweets implements BaseModel
@@ -142,6 +143,12 @@ final class PaginatedTweets implements BaseModel
     public ?array $unprocessedIDs;
 
     /**
+     * Present as false only on cursor pages when X search was busy and the page ended early.
+     */
+    #[Optional]
+    public ?bool $complete;
+
+    /**
      * `new PaginatedTweets()` is missing required properties by the API.
      *
      * To enforce required parameters use
@@ -193,7 +200,8 @@ final class PaginatedTweets implements BaseModel
         CoverageEndReason|string|null $endReason = null,
         ?string $nextStep = null,
         ?array $failedIDs = null,
-        ?array $unprocessedIDs = null
+        ?array $unprocessedIDs = null,
+        ?bool $complete = null,
     ): self {
         $self = new self;
 
@@ -225,6 +233,8 @@ final class PaginatedTweets implements BaseModel
         null !== $failedIDs && $self['failedIDs'] = $failedIDs;
 
         null !== $unprocessedIDs && $self['unprocessedIDs'] = $unprocessedIDs;
+
+        null !== $complete && $self['complete'] = $complete;
 
         return $self;
     }
@@ -409,6 +419,17 @@ final class PaginatedTweets implements BaseModel
     {
         $self = clone $this;
         $self['unprocessedIDs'] = $unprocessedIDs;
+
+        return $self;
+    }
+
+    /**
+     * Present as false only on cursor pages when X search was busy and the page ended early.
+     */
+    public function withComplete(?bool $complete): self
+    {
+        $self = clone $this;
+        $self['complete'] = $complete;
 
         return $self;
     }

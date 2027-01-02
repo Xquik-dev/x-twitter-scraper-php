@@ -8,6 +8,7 @@ declare(strict_types=1);
 
 namespace XTwitterScraper;
 
+use XTwitterScraper\Core\Attributes\Optional;
 use XTwitterScraper\Core\Attributes\Required;
 use XTwitterScraper\Core\Concerns\SdkModel;
 use XTwitterScraper\Core\Contracts\BaseModel;
@@ -19,6 +20,7 @@ use XTwitterScraper\XWriteActionBilling\Status;
  *   charged: bool,
  *   plannedCredits: string,
  *   chargedCredits: string,
+ *   signInCredits?: string|null,
  * }
  */
 final class XWriteActionBilling implements BaseModel
@@ -40,6 +42,12 @@ final class XWriteActionBilling implements BaseModel
 
     #[Required]
     public string $chargedCredits;
+
+    /**
+     * Credits charged for successful X sign-ins before the write, 10 for 1 sign-in or 20 for 2.
+     */
+    #[Optional]
+    public ?string $signInCredits;
 
     /**
      * `new XWriteActionBilling()` is missing required properties by the API.
@@ -67,7 +75,7 @@ final class XWriteActionBilling implements BaseModel
      *
      * @param Status|value-of<Status> $status
      */
-    public static function with(Status|string $status, bool $charged, string $plannedCredits, string $chargedCredits): self
+    public static function with(Status|string $status, bool $charged, string $plannedCredits, string $chargedCredits, ?string $signInCredits = null): self
     {
         $self = new self;
 
@@ -75,6 +83,8 @@ final class XWriteActionBilling implements BaseModel
         $self['charged'] = $charged;
         $self['plannedCredits'] = $plannedCredits;
         $self['chargedCredits'] = $chargedCredits;
+
+        null !== $signInCredits && $self['signInCredits'] = $signInCredits;
 
         return $self;
     }
@@ -110,6 +120,17 @@ final class XWriteActionBilling implements BaseModel
     {
         $self = clone $this;
         $self['chargedCredits'] = $chargedCredits;
+
+        return $self;
+    }
+
+    /**
+     * Credits charged for successful X sign-ins before the write, 10 for 1 sign-in or 20 for 2.
+     */
+    public function withSignInCredits(?string $signInCredits): self
+    {
+        $self = clone $this;
+        $self['signInCredits'] = $signInCredits;
 
         return $self;
     }

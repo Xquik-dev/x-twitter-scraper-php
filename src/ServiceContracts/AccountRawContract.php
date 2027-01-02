@@ -8,6 +8,7 @@ declare(strict_types=1);
 
 namespace XTwitterScraper\ServiceContracts;
 
+use XTwitterScraper\Account\AccountClearXIdentityResponse;
 use XTwitterScraper\Account\AccountGetResponse;
 use XTwitterScraper\Account\AccountSetXUsernameParams;
 use XTwitterScraper\Account\AccountSetXUsernameResponse;
@@ -22,6 +23,19 @@ use XTwitterScraper\RequestOptions;
  */
 interface AccountRawContract
 {
+    /**
+     * @api
+     *
+     * @param RequestOpts|null $requestOptions
+     *
+     * @return BaseResponse<AccountClearXIdentityResponse>
+     *
+     * @throws APIException
+     */
+    public function clearXIdentity(
+        RequestOptions|array|null $requestOptions = null
+    ): BaseResponse;
+
     /**
      * @api
      *

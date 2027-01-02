@@ -124,6 +124,8 @@ use XTwitterScraper\SearchTweet\UnknownFields;
  *   unknownCounts?: list<UnknownCounts|value-of<UnknownCounts>>|null,
  *   parentTweet?: EmbeddedTweet|array<string,mixed>|null,
  *   hiddenByAuthor?: bool|null,
+ *   failedFields?: list<string>|null,
+ *   isCopy?: bool|null,
  * }
  */
 final class SearchTweet implements BaseModel
@@ -568,6 +570,20 @@ final class SearchTweet implements BaseModel
     public ?bool $hiddenByAuthor;
 
     /**
+     * Present only when Xquik could not return one or more fields on the author or an embedded post.
+     *
+     * @var list<string>|null $failedFields
+     */
+    #[Optional(list: 'string')]
+    public ?array $failedFields;
+
+    /**
+     * True when this post row comes from a stored copy instead of a live read from X.
+     */
+    #[Optional]
+    public ?bool $isCopy;
+
+    /**
      * `new SearchTweet()` is missing required properties by the API.
      *
      * To enforce required parameters use
@@ -649,6 +665,7 @@ final class SearchTweet implements BaseModel
      * @param list<UnknownFields|value-of<UnknownFields>>|null $unknownFields
      * @param list<UnknownCounts|value-of<UnknownCounts>>|null $unknownCounts
      * @param EmbeddedTweet|array<string,mixed>|null $parentTweet
+     * @param list<string>|null $failedFields
      */
     public static function with(
         string $id,
@@ -726,7 +743,9 @@ final class SearchTweet implements BaseModel
         ?array $unknownCounts = null,
         EmbeddedTweet|array|null $parentTweet = null,
         ?bool $hiddenByAuthor = null,
-        TweetCommunityUnavailable|array|null $communityUnavailable = null
+        TweetCommunityUnavailable|array|null $communityUnavailable = null,
+        ?array $failedFields = null,
+        ?bool $isCopy = null,
     ): self {
         $self = new self;
 
@@ -843,6 +862,9 @@ final class SearchTweet implements BaseModel
         null !== $parentTweet && $self['parentTweet'] = $parentTweet;
 
         null !== $hiddenByAuthor && $self['hiddenByAuthor'] = $hiddenByAuthor;
+
+        null !== $failedFields && $self['failedFields'] = $failedFields;
+        null !== $isCopy && $self['isCopy'] = $isCopy;
 
         return $self;
     }
@@ -1716,6 +1738,30 @@ final class SearchTweet implements BaseModel
     {
         $self = clone $this;
         $self['hiddenByAuthor'] = $hiddenByAuthor;
+
+        return $self;
+    }
+
+    /**
+     * Present only when Xquik could not return one or more fields on the author or an embedded post.
+     *
+     * @param list<string>|null $failedFields
+     */
+    public function withFailedFields(?array $failedFields): self
+    {
+        $self = clone $this;
+        $self['failedFields'] = $failedFields;
+
+        return $self;
+    }
+
+    /**
+     * True when this post row comes from a stored copy instead of a live read from X.
+     */
+    public function withIsCopy(?bool $isCopy): self
+    {
+        $self = clone $this;
+        $self['isCopy'] = $isCopy;
 
         return $self;
     }

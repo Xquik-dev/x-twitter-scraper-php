@@ -8,6 +8,7 @@ declare(strict_types=1);
 
 namespace XTwitterScraper\Services;
 
+use XTwitterScraper\Account\AccountClearXIdentityResponse;
 use XTwitterScraper\Account\AccountGetResponse;
 use XTwitterScraper\Account\AccountSetXUsernameParams;
 use XTwitterScraper\Account\AccountSetXUsernameResponse;
@@ -32,6 +33,29 @@ final class AccountRawService implements AccountRawContract
      * @internal
      */
     public function __construct(private Client $client) {}
+
+    /**
+     * @api
+     *
+     * Clear linked X username
+     *
+     * @param RequestOpts|null $requestOptions
+     *
+     * @return BaseResponse<AccountClearXIdentityResponse>
+     *
+     * @throws APIException
+     */
+    public function clearXIdentity(
+        RequestOptions|array|null $requestOptions = null
+    ): BaseResponse {
+        // @phpstan-ignore-next-line return.type
+        return $this->client->request(
+            method: 'delete',
+            path: 'account/x-identity',
+            options: $requestOptions,
+            convert: AccountClearXIdentityResponse::class,
+        );
+    }
 
     /**
      * @api

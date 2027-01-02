@@ -14,12 +14,12 @@ use XTwitterScraper\Core\Contracts\BaseModel;
 
 /**
  * @phpstan-type PostEngagementMetricsShape = array{
- *   likes: float,
- *   replies: float,
- *   reposts: float,
- *   quotes: float,
- *   bookmarks: float,
- *   views: float,
+ *   likes: float|null,
+ *   replies: float|null,
+ *   reposts: float|null,
+ *   quotes: float|null,
+ *   bookmarks: float|null,
+ *   views: float|null,
  * }
  */
 final class PostEngagementMetrics implements BaseModel
@@ -31,37 +31,37 @@ final class PostEngagementMetrics implements BaseModel
      * Likes.
      */
     #[Required]
-    public float $likes;
+    public ?float $likes;
 
     /**
      * Replies.
      */
     #[Required]
-    public float $replies;
+    public ?float $replies;
 
     /**
      * Reposts.
      */
     #[Required]
-    public float $reposts;
+    public ?float $reposts;
 
     /**
      * Quotes.
      */
     #[Required]
-    public float $quotes;
+    public ?float $quotes;
 
     /**
      * Bookmarks.
      */
     #[Required]
-    public float $bookmarks;
+    public ?float $bookmarks;
 
     /**
      * Views.
      */
     #[Required]
-    public float $views;
+    public ?float $views;
 
     /**
      * `new PostEngagementMetrics()` is missing required properties by the API.
@@ -87,7 +87,7 @@ final class PostEngagementMetrics implements BaseModel
      *
      * You must use named parameters to construct any parameters with a default value.
      */
-    public static function with(float $likes, float $replies, float $reposts, float $quotes, float $bookmarks, float $views): self
+    public static function with(?float $likes, ?float $replies, ?float $reposts, ?float $quotes, ?float $bookmarks, ?float $views): self
     {
         $self = new self;
 
@@ -104,7 +104,7 @@ final class PostEngagementMetrics implements BaseModel
     /**
      * Likes.
      */
-    public function withLikes(float $likes): self
+    public function withLikes(?float $likes): self
     {
         $self = clone $this;
         $self['likes'] = $likes;
@@ -115,7 +115,7 @@ final class PostEngagementMetrics implements BaseModel
     /**
      * Replies.
      */
-    public function withReplies(float $replies): self
+    public function withReplies(?float $replies): self
     {
         $self = clone $this;
         $self['replies'] = $replies;
@@ -126,7 +126,7 @@ final class PostEngagementMetrics implements BaseModel
     /**
      * Reposts.
      */
-    public function withReposts(float $reposts): self
+    public function withReposts(?float $reposts): self
     {
         $self = clone $this;
         $self['reposts'] = $reposts;
@@ -137,7 +137,7 @@ final class PostEngagementMetrics implements BaseModel
     /**
      * Quotes.
      */
-    public function withQuotes(float $quotes): self
+    public function withQuotes(?float $quotes): self
     {
         $self = clone $this;
         $self['quotes'] = $quotes;
@@ -148,7 +148,7 @@ final class PostEngagementMetrics implements BaseModel
     /**
      * Bookmarks.
      */
-    public function withBookmarks(float $bookmarks): self
+    public function withBookmarks(?float $bookmarks): self
     {
         $self = clone $this;
         $self['bookmarks'] = $bookmarks;
@@ -159,7 +159,7 @@ final class PostEngagementMetrics implements BaseModel
     /**
      * Views.
      */
-    public function withViews(float $views): self
+    public function withViews(?float $views): self
     {
         $self = clone $this;
         $self['views'] = $views;

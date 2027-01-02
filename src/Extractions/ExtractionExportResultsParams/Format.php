@@ -15,6 +15,8 @@ enum Format: string
 {
     case CSV = 'csv';
 
+    case HTML = 'html';
+
     case JSON = 'json';
 
     case MD = 'md';

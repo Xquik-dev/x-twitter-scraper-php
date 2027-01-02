@@ -24,6 +24,7 @@ use XTwitterScraper\Core\Contracts\BaseModel;
  *   email?: string|null,
  *   totpSecret?: string|null,
  *   connectionAttemptID?: string|null,
+ *   manualUnlockConfirmed?: bool|null,
  * }
  */
 final class AccountReauthParams implements BaseModel
@@ -57,6 +58,12 @@ final class AccountReauthParams implements BaseModel
     public ?string $connectionAttemptID;
 
     /**
+     * Set to true on API-key calls after settling a 429 with reason locked or challenge on x.com.
+     */
+    #[Optional('manual_unlock_confirmed')]
+    public ?bool $manualUnlockConfirmed;
+
+    /**
      * `new AccountReauthParams()` is missing required properties by the API.
      *
      * To enforce required parameters use
@@ -84,7 +91,8 @@ final class AccountReauthParams implements BaseModel
         string $password,
         ?string $email = null,
         ?string $totpSecret = null,
-        ?string $connectionAttemptID = null
+        ?string $connectionAttemptID = null,
+        ?bool $manualUnlockConfirmed = null,
     ): self {
         $self = new self;
 
@@ -93,6 +101,7 @@ final class AccountReauthParams implements BaseModel
         null !== $email && $self['email'] = $email;
         null !== $totpSecret && $self['totpSecret'] = $totpSecret;
         null !== $connectionAttemptID && $self['connectionAttemptID'] = $connectionAttemptID;
+        null !== $manualUnlockConfirmed && $self['manualUnlockConfirmed'] = $manualUnlockConfirmed;
 
         return $self;
     }
@@ -137,6 +146,17 @@ final class AccountReauthParams implements BaseModel
     {
         $self = clone $this;
         $self['connectionAttemptID'] = $connectionAttemptID;
+
+        return $self;
+    }
+
+    /**
+     * Set to true on API-key calls after settling a 429 with reason locked or challenge on x.com.
+     */
+    public function withManualUnlockConfirmed(bool $manualUnlockConfirmed): self
+    {
+        $self = clone $this;
+        $self['manualUnlockConfirmed'] = $manualUnlockConfirmed;
 
         return $self;
     }

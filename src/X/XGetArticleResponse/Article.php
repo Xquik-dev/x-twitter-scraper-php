@@ -37,6 +37,7 @@ use XTwitterScraper\X\XGetArticleResponse\Article\UnknownCounts;
  *   retweetCount?: int|null,
  *   bookmarkCount?: int|null,
  *   unknownCounts?: list<UnknownCounts|value-of<UnknownCounts>>|null,
+ *   failedFields?: list<string>|null,
  * }
  */
 final class Article implements BaseModel
@@ -140,6 +141,14 @@ final class Article implements BaseModel
     #[Optional(list: UnknownCounts::class)]
     public ?array $unknownCounts;
 
+    /**
+     * Present only when Xquik could not return one or more fields that X has for this resource.
+     *
+     * @var list<string>|null $failedFields
+     */
+    #[Optional(list: 'string')]
+    public ?array $failedFields;
+
     public function __construct()
     {
         $this->initialize();
@@ -155,6 +164,7 @@ final class Article implements BaseModel
      * @param array<string,mixed>|null $metadata
      * @param array<string,mixed>|null $lifecycleState
      * @param list<UnknownCounts|value-of<UnknownCounts>>|null $unknownCounts
+     * @param list<string>|null $failedFields
      */
     public static function with(
         ?string $bodyText = null,
@@ -175,7 +185,8 @@ final class Article implements BaseModel
         ?string $bodyMarkdown = null,
         ?int $retweetCount = null,
         ?int $bookmarkCount = null,
-        ?array $unknownCounts = null
+        ?array $unknownCounts = null,
+        ?array $failedFields = null,
     ): self {
         $self = new self;
 
@@ -207,6 +218,8 @@ final class Article implements BaseModel
         null !== $bookmarkCount && $self['bookmarkCount'] = $bookmarkCount;
 
         null !== $unknownCounts && $self['unknownCounts'] = $unknownCounts;
+
+        null !== $failedFields && $self['failedFields'] = $failedFields;
 
         return $self;
     }
@@ -400,6 +413,19 @@ final class Article implements BaseModel
     {
         $self = clone $this;
         $self['unknownCounts'] = $unknownCounts;
+
+        return $self;
+    }
+
+    /**
+     * Present only when Xquik could not return one or more fields that X has for this resource.
+     *
+     * @param list<string>|null $failedFields
+     */
+    public function withFailedFields(?array $failedFields): self
+    {
+        $self = clone $this;
+        $self['failedFields'] = $failedFields;
 
         return $self;
     }

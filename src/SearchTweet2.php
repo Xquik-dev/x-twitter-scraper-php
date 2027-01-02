@@ -100,6 +100,8 @@ use XTwitterScraper\SearchTweet2\UnknownFields;
  *   quotedTweet?: EmbeddedTweet|array<string,mixed>|null,
  *   retweetedTweet?: EmbeddedTweet|array<string,mixed>|null,
  *   author?: UserProfile|array<string,mixed>|null,
+ *   failedFields?: list<string>|null,
+ *   isCopy?: bool|null,
  * }
  */
 final class SearchTweet2 implements BaseModel
@@ -492,6 +494,20 @@ final class SearchTweet2 implements BaseModel
     public ?UserProfile $author;
 
     /**
+     * Present only when Xquik could not return one or more fields on the author or an embedded post.
+     *
+     * @var list<string>|null $failedFields
+     */
+    #[Optional(list: 'string')]
+    public ?array $failedFields;
+
+    /**
+     * True when this post row comes from a stored copy instead of a live read from X.
+     */
+    #[Optional]
+    public ?bool $isCopy;
+
+    /**
      * `new SearchTweet2()` is missing required properties by the API.
      *
      * To enforce required parameters use
@@ -556,8 +572,9 @@ final class SearchTweet2 implements BaseModel
      * @param EmbeddedTweet|array<string,mixed>|null $quotedTweet
      * @param EmbeddedTweet|array<string,mixed>|null $retweetedTweet
      * @param UserProfile|array<string,mixed>|null $author
+     * @param list<string>|null $failedFields
      */
-    public static function with(string $id, string $text, int $retweetCount, int $replyCount, int $likeCount, int $quoteCount, int $viewCount, int $bookmarkCount, ?string $type = null, ?string $createdAt = null, ?string $url = null, ?string $lang = null, ?bool $isReply = null, ?bool $isLimitedReply = null, ?bool $isNoteTweet = null, ?bool $isPinned = null, ?bool $isQuoteStatus = null, ?bool $isRetweet = null, ?string $quotedTweetID = null, QuotedTweetPermalink|array|null $quotedTweetPermalink = null, QuotedTweetUnavailable|array|null $quotedTweetUnavailable = null, ?\DateTimeInterface $retweetedAt = null, ?string $inReplyToID = null, ?string $inReplyToUserID = null, ?string $inReplyToUsername = null, ?string $conversationID = null, ConversationControl|array|null $conversationControl = null, ?array $limitedActions = null, ?string $source = null, ?array $displayTextRange = null, ?array $textHighlights = null, ContentDisclosure|array|null $contentDisclosure = null, TweetArticleMetadata|array|null $article = null, TweetAuthorUnavailable|array|null $authorUnavailable = null, ?string $unavailableAuthorID = null, TweetCard|array|null $card = null, ?array $cashtagAttachments = null, ?string $communityID = null, ?string $communityName = null, TweetCommunityNote|array|null $communityNote = null, ?bool $hasCommunityNotes = null, TweetEdit|array|null $edit = null, TweetExclusiveContent|array|null $exclusiveContent = null, ?bool $isTranslatable = null, ?array $grokShareAttachment = null, ?array $grokTranslatedPost = null, ?array $jetfuelAttachment = null, TweetNote|array|null $noteTweet = null, TweetPlace|array|null $place = null, TweetPoint|array|null $coordinates = null, TweetPoint|array|null $geo = null, ?array $postCta = null, ?bool $possiblySensitive = null, TweetPreviousCounts|array|null $previousCounts = null, ReactionContext|array|null $reactionContext = null, SportsContext|array|null $sportsContext = null, LiveEventContext|array|null $liveEventContext = null, TweetSubscriberBadge|array|null $subscriberBadge = null, TweetTombstone|array|null $tombstone = null, TweetInterstitial|array|null $interstitial = null, SoftIntervention|array|null $softIntervention = null, ?array $unmentionedUserIDs = null, ?string $viewState = null, TweetEntities|array|null $entities = null, ?array $scopes = null, ?array $media = null, ?array $unknownFields = null, ?array $unknownCounts = null, EmbeddedTweet|array|null $parentTweet = null, EmbeddedTweet|array|null $quotedTweet = null, EmbeddedTweet|array|null $retweetedTweet = null, UserProfile|array|null $author = null, TweetCommunityUnavailable|array|null $communityUnavailable = null): self
+    public static function with(string $id, string $text, int $retweetCount, int $replyCount, int $likeCount, int $quoteCount, int $viewCount, int $bookmarkCount, ?string $type = null, ?string $createdAt = null, ?string $url = null, ?string $lang = null, ?bool $isReply = null, ?bool $isLimitedReply = null, ?bool $isNoteTweet = null, ?bool $isPinned = null, ?bool $isQuoteStatus = null, ?bool $isRetweet = null, ?string $quotedTweetID = null, QuotedTweetPermalink|array|null $quotedTweetPermalink = null, QuotedTweetUnavailable|array|null $quotedTweetUnavailable = null, ?\DateTimeInterface $retweetedAt = null, ?string $inReplyToID = null, ?string $inReplyToUserID = null, ?string $inReplyToUsername = null, ?string $conversationID = null, ConversationControl|array|null $conversationControl = null, ?array $limitedActions = null, ?string $source = null, ?array $displayTextRange = null, ?array $textHighlights = null, ContentDisclosure|array|null $contentDisclosure = null, TweetArticleMetadata|array|null $article = null, TweetAuthorUnavailable|array|null $authorUnavailable = null, ?string $unavailableAuthorID = null, TweetCard|array|null $card = null, ?array $cashtagAttachments = null, ?string $communityID = null, ?string $communityName = null, TweetCommunityNote|array|null $communityNote = null, ?bool $hasCommunityNotes = null, TweetEdit|array|null $edit = null, TweetExclusiveContent|array|null $exclusiveContent = null, ?bool $isTranslatable = null, ?array $grokShareAttachment = null, ?array $grokTranslatedPost = null, ?array $jetfuelAttachment = null, TweetNote|array|null $noteTweet = null, TweetPlace|array|null $place = null, TweetPoint|array|null $coordinates = null, TweetPoint|array|null $geo = null, ?array $postCta = null, ?bool $possiblySensitive = null, TweetPreviousCounts|array|null $previousCounts = null, ReactionContext|array|null $reactionContext = null, SportsContext|array|null $sportsContext = null, LiveEventContext|array|null $liveEventContext = null, TweetSubscriberBadge|array|null $subscriberBadge = null, TweetTombstone|array|null $tombstone = null, TweetInterstitial|array|null $interstitial = null, SoftIntervention|array|null $softIntervention = null, ?array $unmentionedUserIDs = null, ?string $viewState = null, TweetEntities|array|null $entities = null, ?array $scopes = null, ?array $media = null, ?array $unknownFields = null, ?array $unknownCounts = null, EmbeddedTweet|array|null $parentTweet = null, EmbeddedTweet|array|null $quotedTweet = null, EmbeddedTweet|array|null $retweetedTweet = null, UserProfile|array|null $author = null, TweetCommunityUnavailable|array|null $communityUnavailable = null, ?array $failedFields = null, ?bool $isCopy = null): self
     {
         $self = new self;
 
@@ -636,6 +653,9 @@ final class SearchTweet2 implements BaseModel
         null !== $quotedTweet && $self['quotedTweet'] = $quotedTweet;
         null !== $retweetedTweet && $self['retweetedTweet'] = $retweetedTweet;
         null !== $author && $self['author'] = $author;
+
+        null !== $failedFields && $self['failedFields'] = $failedFields;
+        null !== $isCopy && $self['isCopy'] = $isCopy;
 
         return $self;
     }
@@ -1441,6 +1461,30 @@ final class SearchTweet2 implements BaseModel
     {
         $self = clone $this;
         $self['author'] = $author;
+
+        return $self;
+    }
+
+    /**
+     * Present only when Xquik could not return one or more fields on the author or an embedded post.
+     *
+     * @param list<string>|null $failedFields
+     */
+    public function withFailedFields(?array $failedFields): self
+    {
+        $self = clone $this;
+        $self['failedFields'] = $failedFields;
+
+        return $self;
+    }
+
+    /**
+     * True when this post row comes from a stored copy instead of a live read from X.
+     */
+    public function withIsCopy(?bool $isCopy): self
+    {
+        $self = clone $this;
+        $self['isCopy'] = $isCopy;
 
         return $self;
     }

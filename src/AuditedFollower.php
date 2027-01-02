@@ -8,6 +8,7 @@ declare(strict_types=1);
 
 namespace XTwitterScraper;
 
+use XTwitterScraper\AuditedFollower\UnknownCounts;
 use XTwitterScraper\Core\Attributes\Optional;
 use XTwitterScraper\Core\Attributes\Required;
 use XTwitterScraper\Core\Concerns\SdkModel;
@@ -29,6 +30,7 @@ use XTwitterScraper\Core\Contracts\BaseModel;
  *   joinedAtMs?: int|null,
  *   owner?: string|null,
  *   pictureUrl?: string|null,
+ *   unknownCounts?: list<UnknownCounts|value-of<UnknownCounts>>|null,
  * }
  */
 final class AuditedFollower implements BaseModel
@@ -90,6 +92,14 @@ final class AuditedFollower implements BaseModel
     public ?string $pictureUrl;
 
     /**
+     * Counts X did not send for this follower.
+     *
+     * @var list<value-of<UnknownCounts>>|null $unknownCounts
+     */
+    #[Optional(list: UnknownCounts::class)]
+    public ?array $unknownCounts;
+
+    /**
      * `new AuditedFollower()` is missing required properties by the API.
      *
      * To enforce required parameters use
@@ -115,8 +125,9 @@ final class AuditedFollower implements BaseModel
      *
      * @param FollowerClass|value-of<FollowerClass> $class
      * @param list<string> $signals
+     * @param list<UnknownCounts|value-of<UnknownCounts>>|null $unknownCounts
      */
-    public static function with(FollowerClass|string $class, int $followers, int $following, string $id, int $likes, string $name, int $position, int $posts, int $score, array $signals, string $userName, ?int $joinedAtMs = null, ?string $owner = null, ?string $pictureUrl = null): self
+    public static function with(FollowerClass|string $class, int $followers, int $following, string $id, int $likes, string $name, int $position, int $posts, int $score, array $signals, string $userName, ?int $joinedAtMs = null, ?string $owner = null, ?string $pictureUrl = null, ?array $unknownCounts = null): self
     {
         $self = new self;
 
@@ -135,6 +146,7 @@ final class AuditedFollower implements BaseModel
         null !== $joinedAtMs && $self['joinedAtMs'] = $joinedAtMs;
         null !== $owner && $self['owner'] = $owner;
         null !== $pictureUrl && $self['pictureUrl'] = $pictureUrl;
+        null !== $unknownCounts && $self['unknownCounts'] = $unknownCounts;
 
         return $self;
     }
@@ -258,6 +270,19 @@ final class AuditedFollower implements BaseModel
     {
         $self = clone $this;
         $self['pictureUrl'] = $pictureUrl;
+
+        return $self;
+    }
+
+    /**
+     * Counts X did not send for this follower.
+     *
+     * @param list<UnknownCounts|value-of<UnknownCounts>>|null $unknownCounts
+     */
+    public function withUnknownCounts(?array $unknownCounts): self
+    {
+        $self = clone $this;
+        $self['unknownCounts'] = $unknownCounts;
 
         return $self;
     }

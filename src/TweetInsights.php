@@ -20,7 +20,7 @@ use XTwitterScraper\Core\Contracts\BaseModel;
  *   createdAt: \DateTimeInterface|null,
  *   ageHours: float|null,
  *   metrics: PostEngagementMetrics|array<string,mixed>,
- *   engagements: float,
+ *   engagements: float|null,
  *   engagementsPerHour: float|null,
  *   engagementPerView: float|null,
  *   engagementRate: float|null,
@@ -70,10 +70,10 @@ final class TweetInsights implements BaseModel
     public PostEngagementMetrics $metrics;
 
     /**
-     * Likes, replies, reposts and quotes.
+     * Likes, replies, reposts, and quotes. Null when any of those 4 counts is missing.
      */
     #[Required]
-    public float $engagements;
+    public ?float $engagements;
 
     /**
      * Engagements per hour since the tweet went up.
@@ -131,7 +131,7 @@ final class TweetInsights implements BaseModel
      *
      * @param PostEngagementMetrics|array<string,mixed> $metrics
      */
-    public static function with(string $tweetID, ?string $authorID, ?string $authorUserName, ?\DateTimeInterface $createdAt, ?float $ageHours, PostEngagementMetrics|array $metrics, float $engagements, ?float $engagementsPerHour, ?float $engagementPerView, ?float $engagementRate, ?float $amplification, ?float $conversation): self
+    public static function with(string $tweetID, ?string $authorID, ?string $authorUserName, ?\DateTimeInterface $createdAt, ?float $ageHours, PostEngagementMetrics|array $metrics, ?float $engagements, ?float $engagementsPerHour, ?float $engagementPerView, ?float $engagementRate, ?float $amplification, ?float $conversation): self
     {
         $self = new self;
 
@@ -220,9 +220,9 @@ final class TweetInsights implements BaseModel
     }
 
     /**
-     * Likes, replies, reposts and quotes.
+     * Likes, replies, reposts, and quotes. Null when any of those 4 counts is missing.
      */
-    public function withEngagements(float $engagements): self
+    public function withEngagements(?float $engagements): self
     {
         $self = clone $this;
         $self['engagements'] = $engagements;

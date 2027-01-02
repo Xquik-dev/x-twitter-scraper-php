@@ -365,5 +365,14 @@ enum LegacyErrorCode: string
     case X_REPLY_TARGET_UNAVAILABLE = 'x_reply_target_unavailable';
 
     case X_VIDEO_TOO_LARGE = 'x_video_too_large';
+
     case X_VIDEO_TOO_LONG = 'x_video_too_long';
+
+    case WINDOW_UNREAD = 'window_unread';
+
+    case X_DM_ENCRYPTION_REQUIRED = 'x_dm_encryption_required';
+
+    case X_DM_PASSCODE_REQUIRED = 'x_dm_passcode_required';
+
+    case X_NO_FREE_CONNECTION = 'x_no_free_connection';
 }

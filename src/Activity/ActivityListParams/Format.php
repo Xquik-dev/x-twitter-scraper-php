@@ -14,6 +14,8 @@ enum Format: string
 
     case CSV = 'csv';
 
+    case HTML = 'html';
+
     case XLSX = 'xlsx';
 
     case MD = 'md';

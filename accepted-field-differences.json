@@ -285,6 +285,7 @@
       "DELETE /api/v1/monitors/{id} response required deletionStatus",
       "DELETE /api/v1/monitors/{id} response required statusUrl",
       "GET /api/v1/account response required creditInfo.autoTopupStopped",
+      "GET /api/v1/account response required monitorBilling.creditsPerMonitorHour",
       "GET /api/v1/account response required subscription",
       "GET /api/v1/credits response required auto_topup_stopped",
       "GET /api/v1/extractions response required extractions[].url",

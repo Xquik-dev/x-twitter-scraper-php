@@ -100,6 +100,7 @@ use XTwitterScraper\X\Communities\CommunityGetInfoResponse\Community\Creator\Ver
  *   communityRole?: string|null,
  *   profileBio?: array<string,mixed>|null,
  *   workExperience?: list<UserWorkExperienceEntry|array<string,mixed>>|null,
+ *   failedFields?: list<string>|null,
  * }
  */
 final class Creator implements BaseModel
@@ -499,6 +500,14 @@ final class Creator implements BaseModel
     public ?array $workExperience;
 
     /**
+     * Present only when Xquik could not return one or more fields that X has for this resource.
+     *
+     * @var list<string>|null $failedFields
+     */
+    #[Optional(list: 'string')]
+    public ?array $failedFields;
+
+    /**
      * `new Creator()` is missing required properties by the API.
      *
      * To enforce required parameters use
@@ -538,6 +547,7 @@ final class Creator implements BaseModel
      * @param VerificationReason|array<string,mixed>|null $verificationReason
      * @param array<string,mixed>|null $profileBio
      * @param list<UserWorkExperienceEntry|array<string,mixed>>|null $workExperience
+     * @param list<string>|null $failedFields
      */
     public static function with(
         string $id,
@@ -617,7 +627,8 @@ final class Creator implements BaseModel
         VerificationReason|array|null $verificationReason = null,
         ?string $communityRole = null,
         ?array $profileBio = null,
-        ?array $workExperience = null
+        ?array $workExperience = null,
+        ?array $failedFields = null,
     ): self {
         $self = new self;
 
@@ -774,6 +785,8 @@ final class Creator implements BaseModel
         null !== $profileBio && $self['profileBio'] = $profileBio;
 
         null !== $workExperience && $self['workExperience'] = $workExperience;
+
+        null !== $failedFields && $self['failedFields'] = $failedFields;
 
         return $self;
     }
@@ -1573,6 +1586,19 @@ final class Creator implements BaseModel
     {
         $self = clone $this;
         $self['workExperience'] = $workExperience;
+
+        return $self;
+    }
+
+    /**
+     * Present only when Xquik could not return one or more fields that X has for this resource.
+     *
+     * @param list<string>|null $failedFields
+     */
+    public function withFailedFields(?array $failedFields): self
+    {
+        $self = clone $this;
+        $self['failedFields'] = $failedFields;
 
         return $self;
     }

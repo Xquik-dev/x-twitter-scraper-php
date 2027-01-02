@@ -38,6 +38,7 @@ use XTwitterScraper\X\Tweets\TweetGetRepliesResponse\SearchContext;
  *   unreachedReplies?: int|null,
  *   message?: string|null,
  *   nextStep?: string|null,
+ *   complete?: bool|null,
  * }
  */
 final class TweetGetRepliesResponse implements BaseModel
@@ -156,6 +157,12 @@ final class TweetGetRepliesResponse implements BaseModel
     public ?string $nextStep;
 
     /**
+     * Present as false only on cursor pages when X search was busy and the page ended early.
+     */
+    #[Optional]
+    public ?bool $complete;
+
+    /**
      * `new TweetGetRepliesResponse()` is missing required properties by the API.
      *
      * To enforce required parameters use
@@ -207,7 +214,8 @@ final class TweetGetRepliesResponse implements BaseModel
         ?int $unreachedReplies = null,
         ?string $message = null,
         CoverageEndReason|string|null $endReason = null,
-        ?string $nextStep = null
+        ?string $nextStep = null,
+        ?bool $complete = null,
     ): self {
         $self = new self;
 
@@ -245,6 +253,8 @@ final class TweetGetRepliesResponse implements BaseModel
         null !== $message && $self['message'] = $message;
 
         null !== $nextStep && $self['nextStep'] = $nextStep;
+
+        null !== $complete && $self['complete'] = $complete;
 
         return $self;
     }
@@ -456,6 +466,17 @@ final class TweetGetRepliesResponse implements BaseModel
     {
         $self = clone $this;
         $self['nextStep'] = $nextStep;
+
+        return $self;
+    }
+
+    /**
+     * Present as false only on cursor pages when X search was busy and the page ended early.
+     */
+    public function withComplete(?bool $complete): self
+    {
+        $self = clone $this;
+        $self['complete'] = $complete;
 
         return $self;
     }

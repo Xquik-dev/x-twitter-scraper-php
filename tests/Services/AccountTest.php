@@ -8,6 +8,7 @@ namespace Tests\Services;
 
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use XTwitterScraper\Account\AccountClearXIdentityResponse;
 use XTwitterScraper\Account\AccountGetResponse;
 use XTwitterScraper\Account\AccountSetXUsernameResponse;
 use XTwitterScraper\Account\AccountUpdateLocaleResponse;
@@ -33,6 +34,15 @@ final class AccountTest extends TestCase
         );
 
         $this->client = $client;
+    }
+
+    #[Test]
+    public function testClearXIdentity(): void
+    {
+        $result = $this->client->account->clearXIdentity();
+
+        // @phpstan-ignore-next-line method.alreadyNarrowedType
+        $this->assertInstanceOf(AccountClearXIdentityResponse::class, $result);
     }
 
     #[Test]

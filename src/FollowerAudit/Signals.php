@@ -8,9 +8,11 @@ declare(strict_types=1);
 
 namespace XTwitterScraper\FollowerAudit;
 
+use XTwitterScraper\Core\Attributes\Optional;
 use XTwitterScraper\Core\Attributes\Required;
 use XTwitterScraper\Core\Concerns\SdkModel;
 use XTwitterScraper\Core\Contracts\BaseModel;
+use XTwitterScraper\FollowerAudit\Signals\UnknownCounts;
 
 /**
  * @phpstan-type SignalsShape = array{
@@ -18,6 +20,7 @@ use XTwitterScraper\Core\Contracts\BaseModel;
  *   id: string,
  *   percent: float,
  *   points: int,
+ *   unknownCounts?: list<UnknownCounts|value-of<UnknownCounts>>|null,
  * }
  */
 final class Signals implements BaseModel
@@ -36,6 +39,14 @@ final class Signals implements BaseModel
 
     #[Required]
     public int $points;
+
+    /**
+     * Counts this signal needs that X sent for none of the followers read.
+     *
+     * @var list<value-of<UnknownCounts>>|null $unknownCounts
+     */
+    #[Optional(list: UnknownCounts::class)]
+    public ?array $unknownCounts;
 
     /**
      * `new Signals()` is missing required properties by the API.
@@ -60,8 +71,10 @@ final class Signals implements BaseModel
      * Construct an instance from the required parameters.
      *
      * You must use named parameters to construct any parameters with a default value.
+     *
+     * @param list<UnknownCounts|value-of<UnknownCounts>>|null $unknownCounts
      */
-    public static function with(int $count, string $id, float $percent, int $points): self
+    public static function with(int $count, string $id, float $percent, int $points, ?array $unknownCounts = null): self
     {
         $self = new self;
 
@@ -69,6 +82,8 @@ final class Signals implements BaseModel
         $self['id'] = $id;
         $self['percent'] = $percent;
         $self['points'] = $points;
+
+        null !== $unknownCounts && $self['unknownCounts'] = $unknownCounts;
 
         return $self;
     }
@@ -101,6 +116,19 @@ final class Signals implements BaseModel
     {
         $self = clone $this;
         $self['points'] = $points;
+
+        return $self;
+    }
+
+    /**
+     * Counts this signal needs that X sent for none of the followers read.
+     *
+     * @param list<UnknownCounts|value-of<UnknownCounts>>|null $unknownCounts
+     */
+    public function withUnknownCounts(?array $unknownCounts): self
+    {
+        $self = clone $this;
+        $self['unknownCounts'] = $unknownCounts;
 
         return $self;
     }

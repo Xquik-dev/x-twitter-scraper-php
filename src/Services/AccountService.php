@@ -8,6 +8,7 @@ declare(strict_types=1);
 
 namespace XTwitterScraper\Services;
 
+use XTwitterScraper\Account\AccountClearXIdentityResponse;
 use XTwitterScraper\Account\AccountGetResponse;
 use XTwitterScraper\Account\AccountSetXUsernameResponse;
 use XTwitterScraper\Account\AccountUpdateLocaleParams\Locale;
@@ -36,6 +37,24 @@ final class AccountService implements AccountContract
     public function __construct(private Client $client)
     {
         $this->raw = new AccountRawService($client);
+    }
+
+    /**
+     * @api
+     *
+     * Clear linked X username
+     *
+     * @param RequestOpts|null $requestOptions
+     *
+     * @throws APIException
+     */
+    public function clearXIdentity(
+        RequestOptions|array|null $requestOptions = null
+    ): AccountClearXIdentityResponse {
+        // @phpstan-ignore-next-line argument.type
+        $response = $this->raw->clearXIdentity(requestOptions: $requestOptions);
+
+        return $response->parse();
     }
 
     /**

@@ -22,6 +22,9 @@ use XTwitterScraper\Currency;
  *   credits?: string|null,
  *   chargedCurrency?: Currency|value-of<Currency>|null,
  *   chargedMinorUnits?: int|null,
+ *   pollAfterSeconds?: int|null,
+ *   maxPollAttempts?: int|null,
+ *   grantVisible?: bool|null,
  * }
  */
 final class CreditGetTopupStatusResponse implements BaseModel
@@ -60,6 +63,24 @@ final class CreditGetTopupStatusResponse implements BaseModel
     public ?int $chargedMinorUnits;
 
     /**
+     * Seconds to wait before polling status_url again while processing, or null when terminal.
+     */
+    #[Optional('poll_after_seconds', nullable: true)]
+    public ?int $pollAfterSeconds;
+
+    /**
+     * Maximum number of status_url poll attempts while processing, or 0 when terminal.
+     */
+    #[Optional]
+    public ?int $maxPollAttempts;
+
+    /**
+     * True only when the paid credit grant for the authenticated account is visible.
+     */
+    #[Optional]
+    public ?bool $grantVisible;
+
+    /**
      * `new CreditGetTopupStatusResponse()` is missing required properties by the API.
      *
      * To enforce required parameters use
@@ -91,7 +112,10 @@ final class CreditGetTopupStatusResponse implements BaseModel
         ?int $amountDollars = null,
         ?string $credits = null,
         Currency|string|null $chargedCurrency = null,
-        ?int $chargedMinorUnits = null
+        ?int $chargedMinorUnits = null,
+        ?int $pollAfterSeconds = null,
+        ?int $maxPollAttempts = null,
+        ?bool $grantVisible = null,
     ): self {
         $self = new self;
 
@@ -99,10 +123,11 @@ final class CreditGetTopupStatusResponse implements BaseModel
 
         null !== $amountDollars && $self['amountDollars'] = $amountDollars;
         null !== $credits && $self['credits'] = $credits;
-
         null !== $chargedCurrency && $self['chargedCurrency'] = $chargedCurrency;
-
         null !== $chargedMinorUnits && $self['chargedMinorUnits'] = $chargedMinorUnits;
+        null !== $pollAfterSeconds && $self['pollAfterSeconds'] = $pollAfterSeconds;
+        null !== $maxPollAttempts && $self['maxPollAttempts'] = $maxPollAttempts;
+        null !== $grantVisible && $self['grantVisible'] = $grantVisible;
 
         return $self;
     }
@@ -160,6 +185,39 @@ final class CreditGetTopupStatusResponse implements BaseModel
     {
         $self = clone $this;
         $self['chargedMinorUnits'] = $chargedMinorUnits;
+
+        return $self;
+    }
+
+    /**
+     * Seconds to wait before polling status_url again while processing, or null when terminal.
+     */
+    public function withPollAfterSeconds(?int $pollAfterSeconds): self
+    {
+        $self = clone $this;
+        $self['pollAfterSeconds'] = $pollAfterSeconds;
+
+        return $self;
+    }
+
+    /**
+     * Maximum number of status_url poll attempts while processing, or 0 when terminal.
+     */
+    public function withMaxPollAttempts(?int $maxPollAttempts): self
+    {
+        $self = clone $this;
+        $self['maxPollAttempts'] = $maxPollAttempts;
+
+        return $self;
+    }
+
+    /**
+     * True only when the paid credit grant for the authenticated account is visible.
+     */
+    public function withGrantVisible(?bool $grantVisible): self
+    {
+        $self = clone $this;
+        $self['grantVisible'] = $grantVisible;
 
         return $self;
     }

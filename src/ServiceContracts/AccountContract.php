@@ -8,6 +8,7 @@ declare(strict_types=1);
 
 namespace XTwitterScraper\ServiceContracts;
 
+use XTwitterScraper\Account\AccountClearXIdentityResponse;
 use XTwitterScraper\Account\AccountGetResponse;
 use XTwitterScraper\Account\AccountSetXUsernameResponse;
 use XTwitterScraper\Account\AccountUpdateLocaleParams\Locale;
@@ -20,6 +21,17 @@ use XTwitterScraper\RequestOptions;
  */
 interface AccountContract
 {
+    /**
+     * @api
+     *
+     * @param RequestOpts|null $requestOptions
+     *
+     * @throws APIException
+     */
+    public function clearXIdentity(
+        RequestOptions|array|null $requestOptions = null
+    ): AccountClearXIdentityResponse;
+
     /**
      * @api
      *

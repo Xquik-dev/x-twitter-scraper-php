@@ -20,6 +20,7 @@ use XTwitterScraper\Error\Error\StructuredError\Type;
  *   code: Code|value-of<Code>, message: string, type: Type|value-of<Type>,
  *   reason?: string|null,
  *   nextStep?: string|null,
+ *   retryAfter?: int|null,
  * }
  */
 final class StructuredError implements BaseModel
@@ -43,6 +44,9 @@ final class StructuredError implements BaseModel
 
     #[Optional('next_step')]
     public ?string $nextStep;
+
+    #[Optional('retry_after')]
+    public ?int $retryAfter;
 
     /**
      * `new StructuredError()` is missing required properties by the API.
@@ -77,6 +81,7 @@ final class StructuredError implements BaseModel
         Type|string $type,
         ?string $reason = null,
         ?string $nextStep = null,
+        ?int $retryAfter = null,
     ): self {
         $self = new self;
 
@@ -86,6 +91,7 @@ final class StructuredError implements BaseModel
 
         null !== $reason && $self['reason'] = $reason;
         null !== $nextStep && $self['nextStep'] = $nextStep;
+        null !== $retryAfter && $self['retryAfter'] = $retryAfter;
 
         return $self;
     }
@@ -132,6 +138,14 @@ final class StructuredError implements BaseModel
     {
         $self = clone $this;
         $self['nextStep'] = $nextStep;
+
+        return $self;
+    }
+
+    public function withRetryAfter(?int $retryAfter): self
+    {
+        $self = clone $this;
+        $self['retryAfter'] = $retryAfter;
 
         return $self;
     }

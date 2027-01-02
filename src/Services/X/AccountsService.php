@@ -186,6 +186,7 @@ final class AccountsService implements AccountsContract
      * @param string $totpSecret Replacement Authenticator App TOTP secret. Omit it to reuse the saved secret.
      * @param RequestOpts|null $requestOptions
      * @param string $connectionAttemptID An ID you generate to read this reconnect's status, even if the response never reaches you. Leave it out to get one in a pending response.
+     * @param bool|null $manualUnlockConfirmed Set to true on API-key calls after settling a 429 with reason locked or challenge on x.com.
      *
      * @throws APIException
      */
@@ -196,6 +197,7 @@ final class AccountsService implements AccountsContract
         ?string $totpSecret = null,
         RequestOptions|array|null $requestOptions = null,
         ?string $connectionAttemptID = null,
+        ?bool $manualUnlockConfirmed = null,
     ): AccountReauthResponse|XAccountConnectionAttemptPending|XAccountConnectionChallenge {
         $params = Util::removeNulls(
             [
@@ -203,6 +205,7 @@ final class AccountsService implements AccountsContract
                 'email' => $email,
                 'totpSecret' => $totpSecret,
                 'connectionAttemptID' => $connectionAttemptID,
+                'manualUnlockConfirmed' => $manualUnlockConfirmed,
             ],
         );
 

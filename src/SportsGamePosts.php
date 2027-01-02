@@ -28,6 +28,7 @@ use XTwitterScraper\SportsGamePosts\SearchContext;
  *   searchedQuery?: string|null,
  *   searchContext?: SearchContext|array<string,mixed>|null,
  *   nextStep?: string|null,
+ *   complete?: bool|null,
  * }
  */
 final class SportsGamePosts implements BaseModel
@@ -107,6 +108,12 @@ final class SportsGamePosts implements BaseModel
     public ?string $nextStep;
 
     /**
+     * Present as false only on cursor pages when X search was busy and the page ended early.
+     */
+    #[Optional]
+    public ?bool $complete;
+
+    /**
      * `new SportsGamePosts()` is missing required properties by the API.
      *
      * To enforce required parameters use
@@ -146,7 +153,8 @@ final class SportsGamePosts implements BaseModel
         ?string $searchedQuery = null,
         SearchContext|array|null $searchContext = null,
         CoverageEndReason|string|null $endReason = null,
-        ?string $nextStep = null
+        ?string $nextStep = null,
+        ?bool $complete = null,
     ): self {
         $self = new self;
 
@@ -164,6 +172,8 @@ final class SportsGamePosts implements BaseModel
         null !== $searchContext && $self['searchContext'] = $searchContext;
 
         null !== $nextStep && $self['nextStep'] = $nextStep;
+
+        null !== $complete && $self['complete'] = $complete;
 
         return $self;
     }
@@ -297,6 +307,17 @@ final class SportsGamePosts implements BaseModel
     {
         $self = clone $this;
         $self['nextStep'] = $nextStep;
+
+        return $self;
+    }
+
+    /**
+     * Present as false only on cursor pages when X search was busy and the page ended early.
+     */
+    public function withComplete(?bool $complete): self
+    {
+        $self = clone $this;
+        $self['complete'] = $complete;
 
         return $self;
     }

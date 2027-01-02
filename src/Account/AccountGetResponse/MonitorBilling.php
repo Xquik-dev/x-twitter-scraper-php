@@ -8,11 +8,15 @@ declare(strict_types=1);
 
 namespace XTwitterScraper\Account\AccountGetResponse;
 
+use XTwitterScraper\Account\AccountGetResponse\MonitorBilling\CreditsPerMonitorHour;
+use XTwitterScraper\Core\Attributes\Optional;
 use XTwitterScraper\Core\Attributes\Required;
 use XTwitterScraper\Core\Concerns\SdkModel;
 use XTwitterScraper\Core\Contracts\BaseModel;
 
 /**
+ * @phpstan-import-type CreditsPerMonitorHourShape from CreditsPerMonitorHour
+ *
  * @phpstan-type MonitorBillingShape = array{
  *   activeDailyEstimate: string,
  *   activeHourlyBurn: string,
@@ -21,6 +25,7 @@ use XTwitterScraper\Core\Contracts\BaseModel;
  *   eventsIncluded: bool,
  *   instantCheckIntervalSeconds: int,
  *   unlimitedSlots: bool,
+ *   creditsPerMonitorHour?: CreditsPerMonitorHour|CreditsPerMonitorHourShape|null,
  * }
  */
 final class MonitorBilling implements BaseModel
@@ -59,7 +64,7 @@ final class MonitorBilling implements BaseModel
     public bool $eventsIncluded;
 
     /**
-     * Active monitors check every 1 second.
+     * Minimum check interval in seconds for active account monitors.
      */
     #[Required]
     public int $instantCheckIntervalSeconds;
@@ -69,6 +74,12 @@ final class MonitorBilling implements BaseModel
      */
     #[Required]
     public bool $unlimitedSlots;
+
+    /**
+     * Hourly credits charged for 1 active monitor of each kind.
+     */
+    #[Optional]
+    public ?CreditsPerMonitorHour $creditsPerMonitorHour;
 
     /**
      * `new MonitorBilling()` is missing required properties by the API.
@@ -108,6 +119,8 @@ final class MonitorBilling implements BaseModel
      * Construct an instance from the required parameters.
      *
      * You must use named parameters to construct any parameters with a default value.
+     *
+     * @param CreditsPerMonitorHour|CreditsPerMonitorHourShape|null $creditsPerMonitorHour
      */
     public static function with(
         string $activeDailyEstimate,
@@ -117,6 +130,7 @@ final class MonitorBilling implements BaseModel
         bool $eventsIncluded,
         int $instantCheckIntervalSeconds,
         bool $unlimitedSlots,
+        CreditsPerMonitorHour|array|null $creditsPerMonitorHour = null,
     ): self {
         $self = new self;
 
@@ -127,6 +141,8 @@ final class MonitorBilling implements BaseModel
         $self['eventsIncluded'] = $eventsIncluded;
         $self['instantCheckIntervalSeconds'] = $instantCheckIntervalSeconds;
         $self['unlimitedSlots'] = $unlimitedSlots;
+
+        null !== $creditsPerMonitorHour && $self['creditsPerMonitorHour'] = $creditsPerMonitorHour;
 
         return $self;
     }
@@ -189,7 +205,7 @@ final class MonitorBilling implements BaseModel
     }
 
     /**
-     * Active monitors check every 1 second.
+     * Minimum check interval in seconds for active account monitors.
      */
     public function withInstantCheckIntervalSeconds(
         int $instantCheckIntervalSeconds
@@ -207,6 +223,20 @@ final class MonitorBilling implements BaseModel
     {
         $self = clone $this;
         $self['unlimitedSlots'] = $unlimitedSlots;
+
+        return $self;
+    }
+
+    /**
+     * Hourly credits charged for 1 active monitor of each kind.
+     *
+     * @param CreditsPerMonitorHour|CreditsPerMonitorHourShape|null $creditsPerMonitorHour
+     */
+    public function withCreditsPerMonitorHour(
+        CreditsPerMonitorHour|array|null $creditsPerMonitorHour
+    ): self {
+        $self = clone $this;
+        $self['creditsPerMonitorHour'] = $creditsPerMonitorHour;
 
         return $self;
     }

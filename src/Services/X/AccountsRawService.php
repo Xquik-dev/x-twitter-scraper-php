@@ -201,6 +201,7 @@ final class AccountsRawService implements AccountsRawContract
      *   email?: string,
      *   totpSecret?: string,
      *   connectionAttemptID?: string,
+     *   manualUnlockConfirmed?: bool,
      * }|AccountReauthParams $params
      * @param RequestOpts|null $requestOptions
      *

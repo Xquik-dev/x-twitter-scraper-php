@@ -14,7 +14,7 @@ use XTwitterScraper\Core\Contracts\BaseModel;
 
 /**
  * @phpstan-type CommunityAnalyticsMetricShape = array{
- *   count: int,
+ *   count: int|null,
  *   changePercent: float,
  * }
  */
@@ -24,10 +24,10 @@ final class CommunityAnalyticsMetric implements BaseModel
     use SdkModel;
 
     /**
-     * Total for this metric during X's latest period.
+     * Total for this metric during X's latest period. Null when unavailable. A real zero stays 0.
      */
     #[Required]
-    public int $count;
+    public ?int $count;
 
     /**
      * Change in percent from the same figure 1 day earlier. Values stay unrounded.
@@ -59,7 +59,7 @@ final class CommunityAnalyticsMetric implements BaseModel
      *
      * You must use named parameters to construct any parameters with a default value.
      */
-    public static function with(int $count, float $changePercent): self
+    public static function with(?int $count, float $changePercent): self
     {
         $self = new self;
 
@@ -70,9 +70,9 @@ final class CommunityAnalyticsMetric implements BaseModel
     }
 
     /**
-     * Total for this metric during X's latest period.
+     * Total for this metric during X's latest period. Null when unavailable. A real zero stays 0.
      */
-    public function withCount(int $count): self
+    public function withCount(?int $count): self
     {
         $self = clone $this;
         $self['count'] = $count;
