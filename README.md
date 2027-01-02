@@ -140,7 +140,7 @@ Connect AI agents to Xquik's remote Streamable HTTP MCP server at `https://xquik
 Claude uses `https://xquik.com/mcp?app=claude` and ChatGPT uses `https://xquik.com/mcp?app=chatgpt` with OAuth 2.1.
 Claude Code, Cursor, and Windsurf connect to `https://xquik.com/mcp` with OAuth 2.1 or `XQUIK_API_KEY`.
 In Claude Code, run `claude mcp login xquik` or `/mcp` to complete OAuth 2.1 sign-in.
-Codex connects to `https://xquik.com/mcp` with `XQUIK_API_KEY` only, without OAuth 2.1.
+Codex CLI 0.147.0 or later connects to `https://xquik.com/mcp` with OAuth 2.1 (`codex mcp add xquik --url https://xquik.com/mcp` and `codex mcp login xquik`), or with `XQUIK_API_KEY` for headless setups and older builds.
 Code Mode exposes 4 tools (`docs`, `search`, `execute`, and `whoami`) over the Xquik REST API, and `https://docs.xquik.com/mcp` provides read-only documentation search.
 Read the [MCP guide](https://docs.xquik.com/mcp/overview), [Xquik llms.txt](https://xquik.com/llms.txt), and [docs llms.txt](https://docs.xquik.com/llms.txt) for setup details.
 AI agents can file bugs or feature requests through MCP or `$client->support->tickets->create()` (`POST /api/v1/support/tickets`). See [Create a support ticket](#create-a-support-ticket).
@@ -361,7 +361,7 @@ Each operation uses the credit rates below.
 | Trend reads (`/x/trends`, `/trends`) | 1 credit per request, however many trends it returns | USD 0.00015 per request |
 | AI post analysis | 2 credits per analyzed post | USD 0.00030 |
 | X Article read | 5 credits per article | USD 0.00075 |
-| Direct messages, media uploads, and standard write actions (likes, reposts, bookmarks, follows, deletes) | 10 credits per completed write (plus 10 credits for a fresh X sign-in, refunded if sign-in fails) | USD 0.0015 |
+| Direct messages, media uploads, and standard write actions (likes, reposts, bookmarks, follows, deletes) | 10 credits per completed write. Each fresh X sign-in costs 10 credits, up to 2 sign-ins per write. Xquik refunds a failed sign-in, while a completed sign-in stays charged even if X refuses the write. | USD 0.0015 |
 | Tweets and replies (`POST /x/tweets`) | 30 credits text-only, plus 2 credits per started media MB | USD 0.0045 |
 | Active account, tweet monitor, or post monitor | 40 credits per active monitor-hour (account monitors check every 1 to 3 seconds for active accounts and about every 10 seconds for quieter accounts, tweet and post monitors check every 2 to 4 seconds, webhooks included) | USD 0.006 per hour |
 | Active keyword monitor | 60 credits per active monitor-hour (keyword searches can take an hour or more between checks, webhooks included) | USD 0.009 per hour |
@@ -371,10 +371,8 @@ Compare X (Twitter) API cost in [X (Twitter) API pricing](https://docs.xquik.com
 
 ### What are the X (Twitter) API rate limits?
 
-Xquik enforces 3 standard X (Twitter) API rate limit windows per user.
-Reads allow 500 requests per second.
-Xquik changes allow 6,000 requests per 60 seconds.
-Connected X (Twitter) write actions allow 120 requests per 60 seconds.
+Standard X (Twitter) API read rate limits allow 500 GET, HEAD, and OPTIONS requests per second per account across all API keys.
+Requests over the limit return HTTP `429` with a `Retry-After` header.
 Read the [X (Twitter) API rate limit guide](https://docs.xquik.com/guides/rate-limits) for 429 recovery.
 
 ## More Xquik tools
@@ -387,7 +385,7 @@ Read the [X (Twitter) API rate limit guide](https://docs.xquik.com/guides/rate-l
 - X (Twitter) agent plugins for [OpenClaw](https://github.com/Xquik-dev/tweetclaw) & [Hermes Agent](https://github.com/Xquik-dev/hermes-tweet).
 - X (Twitter) integrations for [n8n](https://github.com/Xquik-dev/n8n-nodes-xquik), [Prefect](https://github.com/Xquik-dev/prefect-xquik), [Haystack](https://github.com/Xquik-dev/xquik-haystack) & [Paperclip](https://github.com/Xquik-dev/paperclip-plugin-xquik).
 - X (Twitter) integrations for [Terraform](https://github.com/Xquik-dev/terraform-provider-x-twitter-scraper), [Convex](https://github.com/Xquik-dev/xquik-convex), [Supabase](https://github.com/Xquik-dev/xquik-supabase) & [Strapi](https://github.com/Xquik-dev/strapi-plugin-xquik).
-- X (Twitter) MCP for [AI agents](https://github.com/Xquik-dev/xquik-mcp), [VS Code](https://github.com/Xquik-dev/xquik-vscode) & [Raycast](https://github.com/Xquik-dev/xquik-raycast).
+- X (Twitter) MCP for [AI agents](https://github.com/Xquik-dev/x-twitter-mcp), [VS Code](https://github.com/Xquik-dev/xquik-vscode) & [Raycast](https://github.com/Xquik-dev/xquik-raycast).
 - [Xquik X API & Twitter scraper](https://xquik.com).
 - [X (Twitter) API documentation](https://docs.xquik.com/api-reference/overview) and its [source](https://github.com/Xquik-dev/xquik-docs).
 - [Xquik docs](https://docs.xquik.com), [Xquik llms.txt](https://xquik.com/llms.txt) & [docs llms.txt](https://docs.xquik.com/llms.txt) for AI agents.
