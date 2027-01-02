@@ -22,7 +22,7 @@ use XTwitterScraper\RequestOptions;
 use XTwitterScraper\ServiceContracts\Monitors\KeywordsContract;
 
 /**
- * X account monitoring with 1-second checks.
+ * X keyword monitoring.
  *
  * @phpstan-import-type RequestOpts from RequestOptions
  */
@@ -44,7 +44,7 @@ final class KeywordsService implements KeywordsContract
     /**
      * @api
      *
-     * Creates a keyword monitor. Keyword monitors are unlimited. Active monitors check every 1 second and cost 60 credits per hour. Events and webhook deliveries are included. Creation requires available credits for the first hourly charge.
+     * Creates a keyword monitor. Keyword monitors are unlimited. Active keyword monitors can take an hour or more between checks and cost 60 credits per hour. Events and webhook deliveries are included. Creation requires available credits for the first hourly charge.
      *
      * @param list<KeywordEventType|EventType|value-of<KeywordEventType>> $eventTypes array of event types to subscribe to
      * @param string $query X search query to monitor. Whitespace is normalized.

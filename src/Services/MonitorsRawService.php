@@ -25,7 +25,7 @@ use XTwitterScraper\RequestOptions;
 use XTwitterScraper\ServiceContracts\MonitorsRawContract;
 
 /**
- * X account monitoring with 1-second checks.
+ * X account, keyword, and post monitoring.
  *
  * @phpstan-import-type RequestOpts from RequestOptions
  */
@@ -40,7 +40,7 @@ final class MonitorsRawService implements MonitorsRawContract
     /**
      * @api
      *
-     * Creates an account monitor. Monitors are unlimited. Active monitors check every 1 second and cost 40 credits per hour. Events and webhook deliveries are included. Creation requires available credits for the first hourly charge and username lookup.
+     * Creates an account monitor. Monitors are unlimited. Active account monitors check every 1 to 3 seconds for accounts that posted within 2 hours and about every 10 seconds for quieter accounts, and cost 40 credits per hour. Events and webhook deliveries are included. Creation requires available credits for the first hourly charge and username lookup.
      *
      * @param array{
      *   eventTypes: list<EventType|value-of<EventType>>, username: string
