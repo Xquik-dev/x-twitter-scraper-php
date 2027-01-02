@@ -188,7 +188,8 @@ class Client extends BaseClient
         parent::__construct(
             headers: $headers,
             baseUrl: $baseUrl,
-            options: $options
+            idempotencyHeader: 'Idempotency-Key',
+            options: $options,
         );
 
         $this->account = new AccountService($this);
