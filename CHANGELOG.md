@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.17.2 (2027-01-02)
+
+[Compare v0.17.1...v0.17.2](https://github.com/Xquik-dev/x-twitter-scraper-php/compare/v0.17.1...v0.17.2).
+
+This patch release updates the README, package description, and Packagist keywords with clearer wording for X (Twitter) reads. No API behavior changed.
+
 ## 0.17.1 (2027-01-02)
 
 [Compare v0.17.0...v0.17.1](https://github.com/Xquik-dev/x-twitter-scraper-php/compare/v0.17.0...v0.17.1).
