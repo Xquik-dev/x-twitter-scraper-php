@@ -146,21 +146,6 @@ abstract class BaseClient
     }
 
     /**
-     * @param array<string,mixed> $headers
-     */
-    private function hasHeaderCaseInsensitive(array $headers, string $name): bool
-    {
-        $target = strtolower($name);
-        foreach ($headers as $key => $value) {
-            if (strtolower($key) === $target && null !== $value) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    /**
      * @internal
      *
      * @param string|list<mixed> $path
@@ -417,6 +402,21 @@ abstract class BaseClient
         }
 
         return $rsp;
+    }
+
+    /**
+     * @param array<string,mixed> $headers
+     */
+    private function hasHeaderCaseInsensitive(array $headers, string $name): bool
+    {
+        $target = strtolower($name);
+        foreach ($headers as $key => $value) {
+            if (strtolower($key) === $target && null !== $value) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function assertRequestUri(UriInterface $uri): void

@@ -22,24 +22,6 @@ class IdempotencyTest extends TestCase
 {
     private const UUID_V4 = '/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/';
 
-    /**
-     * @param array<string,mixed> $body
-     * @param array<string,string> $headers
-     */
-    private function jsonResponse(int $status, array $body, array $headers = []): ResponseInterface
-    {
-        $response = Psr17FactoryDiscovery::findResponseFactory()
-            ->createResponse($status)
-            ->withHeader('Content-Type', 'application/json')
-            ->withBody(Psr17FactoryDiscovery::findStreamFactory()->createStream(json_encode($body, flags: Util::JSON_ENCODE_FLAGS) ?: '{}'))
-        ;
-        foreach ($headers as $name => $value) {
-            $response = $response->withHeader($name, $value);
-        }
-
-        return $response;
-    }
-
     public function testGeneratesDistinctUuid4KeysForWritesAndOmitsOnGet(): void
     {
         $transporter = new Client;
@@ -114,6 +96,7 @@ class IdempotencyTest extends TestCase
         );
 
         $caught = false;
+
         try {
             $client->request(method: 'post', path: 'conflict', body: []);
         } catch (ConflictException) {
@@ -125,5 +108,23 @@ class IdempotencyTest extends TestCase
         $this->assertCount(3, $requests);
         $this->assertSame('caller-header-key', $requests[0]->getHeaderLine('Idempotency-Key'));
         $this->assertSame('caller-extra-key', $requests[1]->getHeaderLine('Idempotency-Key'));
+    }
+
+    /**
+     * @param array<string,mixed> $body
+     * @param array<string,string> $headers
+     */
+    private function jsonResponse(int $status, array $body, array $headers = []): ResponseInterface
+    {
+        $response = Psr17FactoryDiscovery::findResponseFactory()
+            ->createResponse($status)
+            ->withHeader('Content-Type', 'application/json')
+            ->withBody(Psr17FactoryDiscovery::findStreamFactory()->createStream(json_encode($body, flags: Util::JSON_ENCODE_FLAGS) ?: '{}'))
+        ;
+        foreach ($headers as $name => $value) {
+            $response = $response->withHeader($name, $value);
+        }
+
+        return $response;
     }
 }
