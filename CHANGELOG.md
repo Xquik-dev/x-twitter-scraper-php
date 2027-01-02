@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Enable `Idempotency-Key` generation by default on all non-GET/HEAD/OPTIONS/TRACE requests using a plain 36-character lowercase UUID v4, reused across automatic retries while preserving any caller-supplied key.
+
 ## 0.17.0 (2026-12-28)
 
 - `TweetTranslateResponse::$translation` is now nullable, with type `?TweetTranslation` instead of `TweetTranslation`. X (Twitter) returns HTTP 200 with a null `translation` and an optional `message` when a post or tweet has no translation or is already in the requested language. Static analysis tools such as PHPStan and Psalm flag unhandled `null` access on `$translation`, with no runtime break. `TweetTranslateResponse` also adds the optional `?string $message` property and `withMessage()`. `TweetTranslateResponse::with()` accepts an optional `$message` argument, and both `with()` and `withTranslation()` accept `null` while keeping existing calls working.

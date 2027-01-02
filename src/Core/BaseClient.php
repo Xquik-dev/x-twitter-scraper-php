@@ -138,9 +138,11 @@ abstract class BaseClient
      */
     protected function generateIdempotencyKey(): string
     {
-        $hex = bin2hex(random_bytes(32));
+        $bytes = random_bytes(16);
+        $bytes[6] = chr((ord($bytes[6]) & 0x0F) | 0x40);
+        $bytes[8] = chr((ord($bytes[8]) & 0x3F) | 0x80);
 
-        return "xquik-php-retry-{$hex}";
+        return vsprintf('%s%s-%s-%s-%s-%s%s%s', str_split(bin2hex($bytes), 4));
     }
 
     /**
@@ -170,9 +172,7 @@ abstract class BaseClient
         /** @var array<string,mixed> $mergedQuery */
         $mergedQuery = array_merge_recursive($query, $options->extraQueryParams ?? []);
         $uri = Util::joinUri($this->baseUrl, path: $parsedPath, query: $mergedQuery)->__toString();
-        $idempotencyHeaders = $this->idempotencyHeader && !array_key_exists($this->idempotencyHeader, array: $headers)
-            ? [$this->idempotencyHeader => $this->generateIdempotencyKey()]
-            : [];
+        $upperMethod = strtoupper($method);
         $body = Util::mergeBody($body, extraBody: $options->extraBodyParams);
         if (!Util::bodyCanRetry($body)) {
             $options = $options->withMaxRetries(0);
@@ -183,10 +183,17 @@ abstract class BaseClient
             ...$this->headers,
             ...$headers,
             ...($options->extraHeaders ?? []),
-            ...$idempotencyHeaders,
         ];
+        if (
+            null !== $this->idempotencyHeader
+            && '' !== $this->idempotencyHeader
+            && !in_array($upperMethod, ['GET', 'HEAD', 'OPTIONS', 'TRACE'], true)
+            && !$this->hasHeaderCaseInsensitive($mergedHeaders, $this->idempotencyHeader)
+        ) {
+            $mergedHeaders[$this->idempotencyHeader] = $this->generateIdempotencyKey();
+        }
 
-        $req = ['method' => strtoupper($method), 'path' => $uri, 'query' => $mergedQuery, 'headers' => $mergedHeaders, 'body' => $body];
+        $req = ['method' => $upperMethod, 'path' => $uri, 'query' => $mergedQuery, 'headers' => $mergedHeaders, 'body' => $body];
 
         return [$req, $options];
     }
@@ -395,6 +402,21 @@ abstract class BaseClient
         }
 
         return $rsp;
+    }
+
+    /**
+     * @param array<string,mixed> $headers
+     */
+    private function hasHeaderCaseInsensitive(array $headers, string $name): bool
+    {
+        $target = strtolower($name);
+        foreach ($headers as $key => $value) {
+            if (strtolower($key) === $target && null !== $value) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function assertRequestUri(UriInterface $uri): void

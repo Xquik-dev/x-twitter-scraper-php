@@ -154,7 +154,7 @@ final class BaseClientTest extends TestCase
         $idempotencyKey = $request['headers']['Idempotency-Key'];
         $this->assertIsString($idempotencyKey);
         $this->assertMatchesRegularExpression(
-            '/^xquik-php-retry-[0-9a-f]{64}$/',
+            '/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/',
             $idempotencyKey,
         );
         $this->assertSame(
