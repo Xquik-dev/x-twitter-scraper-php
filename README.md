@@ -1,9 +1,9 @@
-# X (Twitter) API PHP SDK, X API & Twitter scraper by Xquik
+# Twitter API PHP SDK, X API & Twitter scraper by Xquik
 
 [![Framer builds a tweet ticker with Xquik](https://img.youtube.com/vi/4UOSpoOoC3Y/maxresdefault.jpg)](https://youtu.be/4UOSpoOoC3Y?t=367)
 
 [Watch Framer build a tweet ticker with Xquik from 6:07](https://youtu.be/4UOSpoOoC3Y?t=367).
-This X (Twitter) API PHP SDK calls the Xquik X (Twitter) REST API.
+This Twitter API PHP SDK and X API client calls the Xquik REST API.
 It is a typed PHP client for the Xquik X (Twitter) data API.
 
 Search tweets and posts with this PHP Twitter API client, Twitter scraper, and tweet scraper.
@@ -14,7 +14,7 @@ Xquik is the cheapest X (Twitter) API and Twitter scraper service regardless of 
 Pay-as-you-go (PAYG) top-ups cost USD 0.00015 per result, and Business plans drop that rate to USD 0.00012.
 Empty searches, failed calls, duplicates, and filtered-out rows cost 0 credits.
 Xquik offers no free tier on xquik.com or marketplaces.
-Public reads run on Xquik's own infrastructure and need no X (Twitter) developer account or connected X account.
+Reads run on Xquik's own infrastructure and need no X (Twitter) developer account or connected X account.
 Connected X accounts serve only posting and write actions.
 
 Xquik is the world's fastest and cheapest X (Twitter) scraper service with the most complete X (Twitter) data.
@@ -72,7 +72,7 @@ Next, read the [PHP SDK guide](https://docs.xquik.com/sdks/php), [REST API refer
 
 ### Prepaid guest wallets
 
-Prepaid [Guest Wallets](https://docs.xquik.com/guides/guest-wallets) fund eligible public reads from USD 10 to USD 250 with no signup or Xquik account.
+Prepaid [Guest Wallets](https://docs.xquik.com/guides/guest-wallets) fund eligible reads from USD 10 to USD 250 with no signup or Xquik account.
 A guest wallet covers tweet search (`GET /x/tweets/search`), user timelines (`GET /x/users/{id}/tweets`), profiles, replies, followers, communities, lists, trends, articles, and AI analysis at USD 0.00015 per credit on top-ups.
 Confirm the amount with the user before creating a checkout. A `401` or `402` response never starts a checkout.
 
@@ -169,7 +169,7 @@ Checked on 2026-12-28. See each number with its date & source on [xquik.com/en/b
 | Extract an X (Twitter) profile timeline | `GET /x/users/{id}/tweets` | Paginate bounded timeline results. |
 | Scrape Twitter followers | `GET /x/users/{id}/followers` | Use an extraction for complete datasets. |
 | Scrape X (Twitter) following accounts | `GET /x/users/{id}/following` | Use an extraction for complete datasets. |
-| Read tweet replies or threads | `GET /x/tweets/{id}/replies`, `GET /x/tweets/{id}/thread` | Collect public conversations by post ID. |
+| Read tweet replies or threads | `GET /x/tweets/{id}/replies`, `GET /x/tweets/{id}/thread` | Collect conversations by post ID. |
 | Read lists or communities | `/x/lists/*`, `/x/communities/*` | Use the typed nested services. |
 | Export large X (Twitter) datasets | `POST /extractions` | Poll status, then download results. |
 | Monitor an account | `POST /monitors` | Deliver signed HMAC X (Twitter) webhook events. |
@@ -328,7 +328,7 @@ Read the [TwitterAPI.io migration guide](https://docs.xquik.com/alternatives/twi
 
 ### Do I need an X (Twitter) developer account?
 
-No. Public reads run on Xquik's own infrastructure and need only an Xquik API key or prepaid guest key.
+No. Reads run on Xquik's own infrastructure and need only an Xquik API key or prepaid guest key.
 Connected X (Twitter) accounts serve only posting and write actions, such as publishing tweets, replies, likes, reposts, follows, and direct messages.
 Manage connected accounts in the [Xquik dashboard](https://dashboard.xquik.com/en/x-accounts).
 
