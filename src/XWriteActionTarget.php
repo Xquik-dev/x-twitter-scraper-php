@@ -96,8 +96,7 @@ final class XWriteActionTarget implements BaseModel
         ?string $profilePicture = null,
         ?string $username = null,
         ?string $verifiedType = null,
-    ): self
-    {
+    ): self {
         $self = new self;
 
         $self['type'] = $type;

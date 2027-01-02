@@ -12,20 +12,26 @@ use Http\Discovery\Psr17FactoryDiscovery;
 use Http\Mock\Client as MockClient;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use Psr\Http\Message\RequestInterface;
 use XTwitterScraper\Account\AccountGetResponse\MonitorBilling;
 use XTwitterScraper\Account\AccountGetResponse\MonitorBilling\CreditsPerMonitorHour;
+use XTwitterScraper\Activity\ActivityListParams;
 use XTwitterScraper\Activity\ActivityListParams\Format as ActivityFormat;
 use XTwitterScraper\AuditedFollower;
 use XTwitterScraper\AuditedFollower\UnknownCounts as AuditedFollowerUnknownCounts;
 use XTwitterScraper\Client;
 use XTwitterScraper\CommunityAnalyticsMetric;
+use XTwitterScraper\Core\Conversion;
 use XTwitterScraper\Credits\CreditGetTopupStatusResponse;
 use XTwitterScraper\Credits\CreditTopupBalanceResponse;
 use XTwitterScraper\Credits\CreditTopupBalanceResponse\Status as TopupStatus;
+use XTwitterScraper\Draws\DrawExportParams;
 use XTwitterScraper\Draws\DrawExportParams\Format as DrawExportFormat;
+use XTwitterScraper\Error;
 use XTwitterScraper\Error\Error\LegacyErrorCode;
 use XTwitterScraper\Error\Error\StructuredError;
 use XTwitterScraper\Error\Error\StructuredError\Code as StructuredErrorCode;
+use XTwitterScraper\Extractions\ExtractionExportResultsParams;
 use XTwitterScraper\Extractions\ExtractionExportResultsParams\Format as ExtractionExportFormat;
 use XTwitterScraper\FollowerAudit\Signals;
 use XTwitterScraper\FollowerAudit\Signals\UnknownCounts as SignalUnknownCounts;
@@ -68,9 +74,33 @@ final class OpenApiParityTest extends TestCase
         $response = $this->client->account->clearXIdentity();
 
         $this->assertTrue($response->success);
-        $request = $this->transporter->getLastRequest();
+        $request = $this->lastRequest();
         $this->assertSame('DELETE', $request->getMethod());
         $this->assertSame('/account/x-identity', $request->getUri()->getPath());
+    }
+
+    #[Test]
+    public function testReauthSendsManualUnlockConfirmed(): void
+    {
+        $this->respond([
+            'id' => 'xacct_1',
+            'createdAt' => '2026-07-31T12:00:00Z',
+            'health' => 'healthy',
+            'status' => 'active',
+            'xUserId' => '1234567890',
+            'xUsername' => 'test_account',
+        ]);
+
+        $this->client->x->accounts->reauth(
+            'xacct_1',
+            password: 'secret',
+            manualUnlockConfirmed: true,
+        );
+
+        $request = $this->lastRequest();
+        $this->assertSame('POST', $request->getMethod());
+        $this->assertSame('/x/accounts/xacct_1/reauth', $request->getUri()->getPath());
+        $this->assertStringContainsString('"manual_unlock_confirmed":true', (string) $request->getBody());
     }
 
     #[Test]
@@ -157,9 +187,12 @@ final class OpenApiParityTest extends TestCase
     #[Test]
     public function testParityFieldsAndEnumsAreSupported(): void
     {
-        $this->assertSame('html', ActivityFormat::HTML->value);
-        $this->assertSame('html', DrawExportFormat::HTML->value);
-        $this->assertSame('html', ExtractionExportFormat::HTML->value);
+        $activityParams = ActivityListParams::with(format: ActivityFormat::HTML);
+        $drawParams = DrawExportParams::with(format: DrawExportFormat::HTML);
+        $extractionParams = ExtractionExportResultsParams::with(format: ExtractionExportFormat::HTML);
+        $this->assertSame('html', $activityParams->format);
+        $this->assertSame('html', $drawParams->format);
+        $this->assertSame('html', $extractionParams->format);
 
         $reauth = AccountReauthParams::with(password: 'secret', manualUnlockConfirmed: true);
         $this->assertTrue($reauth->manualUnlockConfirmed);
@@ -222,8 +255,25 @@ final class OpenApiParityTest extends TestCase
             points: 0,
             unknownCounts: [SignalUnknownCounts::LISTED],
         );
-        $this->assertSame(['likes'], $follower->unknownCounts);
-        $this->assertSame(['listed'], $signal->unknownCounts);
+        $this->assertStringContainsString('"unknownCounts":["likes"]', json_encode($follower, JSON_THROW_ON_ERROR));
+        $this->assertStringContainsString('"unknownCounts":["listed"]', json_encode($signal, JSON_THROW_ON_ERROR));
+
+        $coercedFollower = Conversion::coerce(AuditedFollower::class, value: [
+            'class' => 'real',
+            'followers' => 0,
+            'following' => 1,
+            'id' => '1',
+            'likes' => 0,
+            'name' => 'A',
+            'position' => 1,
+            'posts' => 1,
+            'score' => 80,
+            'signals' => [],
+            'userName' => 'a',
+            'unknownCounts' => ['likes'],
+        ]);
+        $this->assertInstanceOf(AuditedFollower::class, $coercedFollower);
+        $this->assertSame(['likes'], $coercedFollower->unknownCounts);
 
         $error = StructuredError::with(
             code: StructuredErrorCode::X_NO_FREE_CONNECTION,
@@ -231,11 +281,18 @@ final class OpenApiParityTest extends TestCase
             type: 'api_error',
             retryAfter: 60,
         );
-        $this->assertSame('window_unread', LegacyErrorCode::WINDOW_UNREAD->value);
-        $this->assertSame('x_dm_encryption_required', LegacyErrorCode::X_DM_ENCRYPTION_REQUIRED->value);
-        $this->assertSame('x_dm_passcode_required', LegacyErrorCode::X_DM_PASSCODE_REQUIRED->value);
-        $this->assertSame('x_no_free_connection', LegacyErrorCode::X_NO_FREE_CONNECTION->value);
         $this->assertSame(60, $error->retryAfter);
+
+        foreach ([
+            LegacyErrorCode::WINDOW_UNREAD,
+            LegacyErrorCode::X_DM_ENCRYPTION_REQUIRED,
+            LegacyErrorCode::X_DM_PASSCODE_REQUIRED,
+            LegacyErrorCode::X_NO_FREE_CONNECTION,
+        ] as $legacyCode) {
+            $parsed = Conversion::coerce(Error::class, value: ['error' => $legacyCode->value]);
+            $this->assertInstanceOf(Error::class, $parsed);
+            $this->assertSame($legacyCode->value, $parsed->error);
+        }
     }
 
     /**
@@ -248,5 +305,13 @@ final class OpenApiParityTest extends TestCase
         $this->transporter->addResponse(
             $factory->createResponse(200)->withHeader('Content-Type', 'application/json')->withBody($stream)
         );
+    }
+
+    private function lastRequest(): RequestInterface
+    {
+        $requests = $this->transporter->getRequests();
+        $this->assertNotEmpty($requests);
+
+        return $requests[array_key_last($requests)];
     }
 }

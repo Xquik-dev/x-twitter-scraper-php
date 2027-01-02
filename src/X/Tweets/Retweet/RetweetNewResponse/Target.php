@@ -97,8 +97,7 @@ final class Target implements BaseModel
         ?string $profilePicture = null,
         ?string $username = null,
         ?string $verifiedType = null,
-    ): self
-    {
+    ): self {
         $self = new self;
 
         $self['id'] = $id;
